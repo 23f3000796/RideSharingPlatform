@@ -2,6 +2,7 @@ import { Injectable, NotFoundException, BadRequestException, ForbiddenException 
 import { PrismaService } from '../prisma/prisma.service';
 import { RequestBookingDto } from './dto/request-booking.dto';
 import { PaginationQueryDto } from '../common/dto/pagination-query.dto';
+import { fareForPassenger } from '../rides/route-matching';
 
 const PASSENGER_SELECT = {
   id: true,
@@ -64,6 +65,10 @@ export class BookingsService {
       throw new BadRequestException('You already have an active request for this ride');
     }
 
+    const hasPoints = [dto.pickupLat, dto.pickupLng, dto.dropLat, dto.dropLng].every((v) => typeof v === 'number');
+    const pickup = hasPoints ? { lat: dto.pickupLat!, lng: dto.pickupLng! } : null;
+    const drop = hasPoints ? { lat: dto.dropLat!, lng: dto.dropLng! } : null;
+
     const booking = await this.prisma.bookingRequest.create({
       data: {
         rideId: dto.rideId,
@@ -71,6 +76,10 @@ export class BookingsService {
         pickupAddress: dto.pickupAddress.trim(),
         dropAddress: dto.dropAddress.trim(),
         seatsRequested: dto.seatsRequested,
+        pickupLat: pickup?.lat, pickupLng: pickup?.lng,
+        dropLat: drop?.lat, dropLng: drop?.lng,
+        // Computed here, never taken from the client
+        farePerSeat: fareForPassenger(ride, pickup, drop),
       },
     });
     return { message: 'Request sent to the driver', booking };

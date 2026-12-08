@@ -184,6 +184,7 @@ object RideSharingRepository {
         pickupAddress: String,
         dropAddress: String,
         seatsRequested: Int,
+        trip: PassengerTrip? = null,
     ): Result<String> = withContext(Dispatchers.IO) {
         runApi {
             val env = api.requestBooking(
@@ -192,6 +193,10 @@ object RideSharingRepository {
                     pickupAddress = pickupAddress,
                     dropAddress = dropAddress,
                     seatsRequested = seatsRequested,
+                    pickupLat = trip?.pickupLat,
+                    pickupLng = trip?.pickupLng,
+                    dropLat = trip?.dropLat,
+                    dropLng = trip?.dropLng,
                 ),
             )
             env.requireData()

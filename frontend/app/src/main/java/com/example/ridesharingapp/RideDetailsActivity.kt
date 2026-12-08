@@ -269,7 +269,7 @@ class RideDetailsActivity : AppCompatActivity(), OnMapReadyCallback {
     private fun sendRequest(r: RideResult, pickup: String, drop: String) {
         setBusy(true)
         lifecycleScope.launch {
-            val result = RideSharingRepository.requestBooking(r.rideId, pickup, drop, seats)
+            val result = RideSharingRepository.requestBooking(r.rideId, pickup, drop, seats, trip)
             setBusy(false)
             result.fold(
                 onSuccess = {

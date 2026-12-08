@@ -85,12 +85,15 @@ class ProfileActivity : AppCompatActivity() {
 
     private fun loadProfileAndHistory() {
         lifecycleScope.launch {
+            var me: UserProfile? = null
             RideSharingRepository.refreshProfile().fold(
-                onSuccess = { bindUser(it) },
+                onSuccess = { me = it; bindUser(it) },
                 onFailure = { e -> Toast.makeText(this@ProfileActivity, e.message ?: "Profile error", Toast.LENGTH_LONG).show() },
             )
             RideSharingRepository.getMyRides(limit = 20).fold(
-                onSuccess = { rides ->
+                onSuccess = { list ->
+                    // my-rides doesn't embed the driver, so these cards would read "New": use your own rating
+                    val rides = me?.let { u -> list.map { it.copy(driverRating = u.rating) } } ?: list
                     historyAdapter.submitList(rides)
                     binding.tvHistoryEmpty.visibility = if (rides.isEmpty()) View.VISIBLE else View.GONE
                 },

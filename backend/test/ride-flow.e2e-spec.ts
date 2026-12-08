@@ -271,12 +271,18 @@ describe('Ride flow (e2e)', () => {
         pickupAddress: RAJWADA.name,
         dropAddress: MIDWAY.name,
         seatsRequested: seats,
+        pickupLat: RAJWADA.lat, pickupLng: RAJWADA.lng,
+        dropLat: MIDWAY.lat, dropLng: MIDWAY.lng,
       });
 
     it('lets a passenger request a seat but not twice, and not on their own ride', async () => {
       const res = await book('pax').expect(201);
       ids.paxBooking = res.body.data.booking.id;
       expect(res.body.data.booking.status).toBe('PENDING');
+      // Rajwada -> Midway is part of the ride, so the saved fare is pro-rated (never above full price)
+      const ride = await prisma.ride.findUniqueOrThrow({ where: { id: ids.ride } });
+      expect(res.body.data.booking.farePerSeat).toBeGreaterThan(0);
+      expect(res.body.data.booking.farePerSeat).toBeLessThan(ride.pricePerSeat);
       await book('pax').expect(400);
       await book('driver').expect(400);
       await book('pax2', 5).expect(400); // more than seats left
@@ -420,6 +426,7 @@ describe('Ride flow (e2e)', () => {
       await api('patch', `/rides/${rideId}/cancel`, 'driver').expect(200);
       const booking = await prisma.bookingRequest.findUniqueOrThrow({ where: { id: b.body.data.booking.id } });
       expect(booking.status).toBe('REJECTED');
+      expect(booking.farePerSeat).toBe(ride.body.data.ride.pricePerSeat); // no points sent -> full price
       const s = await search('outsider', RAJWADA, VIJAY_NAGAR).expect(200);
       expect(s.body.data.find((r: any) => r.id === rideId)).toBeUndefined();
       await api('patch', `/rides/${rideId}/start`, 'driver').expect(400);
