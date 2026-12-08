@@ -1,0 +1,22 @@
+# Render Blueprint: deploys the NestJS API as a free web service.
+# DATABASE_URL is entered in the Render dashboard (never committed); Render generates JWT_SECRET.
+services:
+  - type: web
+    name: campus-ridepool-api
+    runtime: node
+    plan: free
+    region: singapore
+    rootDir: backend
+    buildCommand: npm ci && npx prisma generate && npm run build
+    startCommand: npm run start:prod
+    healthCheckPath: /api/v1/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
