@@ -1,6 +1,10 @@
 package com.example.ridesharingapp
 
+import android.app.Activity
 import android.app.Application
+import android.os.Bundle
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import android.content.Intent
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -13,6 +17,7 @@ class RideSharingApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         SessionManager.init(this)
+        registerActivityLifecycleCallbacks(BottomInsetPadding)
         appScope.launch {
             AuthEvents.unauthorized.collect {
                 startActivity(
@@ -22,4 +27,25 @@ class RideSharingApplication : Application() {
             }
         }
     }
+}
+
+/**
+ * targetSdk 35+ draws every screen edge-to-edge, so bottom buttons ended up under the
+ * navigation bar. Pad each screen's content by the navigation bar (or keyboard) height.
+ */
+private object BottomInsetPadding : Application.ActivityLifecycleCallbacks {
+    override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) {
+        val content = activity.findViewById<android.view.View>(android.R.id.content)
+        ViewCompat.setOnApplyWindowInsetsListener(content) { v, insets ->
+            val bottom = insets.getInsets(WindowInsetsCompat.Type.navigationBars() or WindowInsetsCompat.Type.ime()).bottom
+            v.setPadding(v.paddingLeft, v.paddingTop, v.paddingRight, bottom)
+            insets
+        }
+    }
+    override fun onActivityStarted(activity: Activity) {}
+    override fun onActivityResumed(activity: Activity) {}
+    override fun onActivityPaused(activity: Activity) {}
+    override fun onActivityStopped(activity: Activity) {}
+    override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) {}
+    override fun onActivityDestroyed(activity: Activity) {}
 }
