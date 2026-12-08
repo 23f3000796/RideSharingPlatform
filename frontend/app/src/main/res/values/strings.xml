@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Campus RidePool</string>
+    <string name="app_name">Raahi</string>
     <string name="google_maps_key">AIzaSyDXKlNRaEyljywrRX5Zx9afyJ2i7LNLuMI</string>
     
     <string name="ride_choice_title">Choose your ride option</string>
@@ -94,4 +94,5 @@
     <string name="validate_seats">Please select number of seats</string>
     <string name="validate_price">Please enter price per seat</string>
     <string name="validate_vehicle">Please select vehicle type</string>
+    <string name="splash_tagline">Share the way to campus</string>
 </resources>

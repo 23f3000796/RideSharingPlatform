@@ -92,7 +92,7 @@ object UiKit {
 
     /** Plain-text ride summary for sharing with friends / family (safety). */
     fun shareRideText(ride: RideResult): String = buildString {
-        appendLine("I'm travelling with Campus RidePool")
+        appendLine("I'm travelling with Raahi")
         appendLine("Driver: ${ride.driverName}")
         if (ride.vehicleType.isNotBlank() || ride.vehicleNumber.isNotBlank()) {
             appendLine("Vehicle: ${listOf(ride.vehicleType, ride.vehicleNumber).filter { it.isNotBlank() }.joinToString(" · ")}")

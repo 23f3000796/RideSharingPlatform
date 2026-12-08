@@ -1,5 +1,8 @@
 package com.example.ridesharingapp
 
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updateLayoutParams
 import android.content.Intent
 import android.graphics.Color
 import android.os.Build
@@ -40,6 +43,14 @@ class RideDetailsActivity : AppCompatActivity(), OnMapReadyCallback {
         super.onCreate(savedInstanceState)
         binding = ActivityRideDetailsBinding.inflate(layoutInflater)
         setContentView(binding.root)
+
+        val barHeight = binding.toolbar.layoutParams.height
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, insets ->
+            val top = insets.getInsets(WindowInsetsCompat.Type.statusBars()).top
+            binding.toolbar.updateLayoutParams { height = barHeight + top }
+            binding.toolbar.setPadding(binding.toolbar.paddingLeft, top, binding.toolbar.paddingRight, 0)
+            insets
+        }
 
         setSupportActionBar(binding.toolbar)
         supportActionBar?.setDisplayHomeAsUpEnabled(true)

@@ -144,6 +144,7 @@ data class BookingRequest(
     /** What this passenger pays per seat (pro-rated for a partial trip). */
     val farePerSeat: Int = pricePerSeat,
     val reviewed: Boolean = false,
+    val departureMillis: Long = 0L,
 ) : Parcelable {
     /** Who this user would rate for this booking. */
     val reviewTargetId: String get() = if (viewAsDriver) passengerId else driverId

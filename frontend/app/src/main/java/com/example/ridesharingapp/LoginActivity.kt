@@ -18,6 +18,9 @@ class LoginActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityLoginBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        if (android.os.Build.VERSION.SDK_INT >= 35) {
+            androidx.core.view.WindowCompat.getInsetsController(window, binding.root).isAppearanceLightStatusBars = true
+        }
 
         if (SessionManager.isLoggedIn()) {
             tryEnterAppFromStoredToken()

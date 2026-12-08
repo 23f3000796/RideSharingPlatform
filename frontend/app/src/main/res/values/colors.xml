@@ -1,21 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="primary_dark_blue">#0B1F3A</color>
-    <color name="primary_variant">#132F57</color>
-    <color name="accent_blue">#2563EB</color>
+    <color name="primary_dark_blue">#121A3A</color>
+    <color name="primary_variant">#1D2A5C</color>
+    <color name="accent_blue">#1D4ED8</color>
 
-    <color name="background_light">#F9FAFB</color>
+    <color name="background_light">#F4F5F9</color>
     <color name="card_background">#FFFFFF</color>
 
-    <color name="text_primary">#111827</color>
-    <color name="text_secondary">#6B7280</color>
+    <color name="text_primary">#121726</color>
+    <color name="text_secondary">#6B7285</color>
     <color name="text_on_dark">#FFFFFF</color>
 
     <color name="border_divider">#E5E7EB</color>
 
-    <color name="status_bar">#071528</color>
+    <color name="status_bar">#121A3A</color>
 
-    <color name="icon_offer">#10B981</color>
+    <color name="icon_offer">#0E9F5B</color>
     <color name="icon_search">#3B82F6</color>
     <color name="icon_offer_bg">#ECFDF5</color>
     <color name="icon_search_bg">#EFF6FF</color>
@@ -23,21 +23,30 @@
     <color name="ripple_light">#1A2563EB</color>
 
     <color name="status_pending_text">#F59E0B</color>
-    <color name="status_accepted_text">#10B981</color>
-    <color name="status_completed_text">#2563EB</color>
+    <color name="status_accepted_text">#0E9F5B</color>
+    <color name="status_completed_text">#1D4ED8</color>
 
     <!-- Semantic palette -->
-    <color name="success">#059669</color>
+    <color name="success">#0E9F5B</color>
     <color name="success_bg">#ECFDF5</color>
     <color name="warning">#D97706</color>
     <color name="warning_bg">#FFFBEB</color>
-    <color name="danger">#DC2626</color>
+    <color name="danger">#D92D20</color>
     <color name="danger_bg">#FEF2F2</color>
-    <color name="info">#2563EB</color>
+    <color name="info">#1D4ED8</color>
     <color name="info_bg">#EFF6FF</color>
     <color name="purple">#6366F1</color>
     <color name="purple_bg">#EEF2FF</color>
-    <color name="neutral_bg">#F3F4F6</color>
+    <color name="neutral_bg">#F4F5F9</color>
     <color name="gold">#F59E0B</color>
     <color name="header_text_muted">#B3FFFFFF</color>
+
+    <color name="brand_teal">#1D4ED8</color>
+    <color name="brand_lime">#4A7BFF</color>
+    <color name="brand_text">#121726</color>
+    <color name="brand_text_secondary">#6B7285</color>
+    <color name="brand_card">#F4F5F9</color>
+    <color name="brand_white">#FFFFFF</color>
+    <color name="primary_light">#4A7BFF</color>
+    <color name="splash_system">#2962F0</color>
 </resources>

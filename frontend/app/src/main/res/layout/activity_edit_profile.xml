@@ -150,6 +150,7 @@
 
             <com.google.android.material.chip.ChipGroup
                 android:id="@+id/groupBlood"
+                app:chipSpacingVertical="0dp"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 app:singleSelection="true" />
@@ -243,6 +244,8 @@
         android:text="Save changes"
         android:textAllCaps="false"
         android:textSize="16sp"
-        app:backgroundTint="@color/accent_blue"
+        android:background="@drawable/bg_search_button"
+                app:backgroundTint="@null"
+                android:textColor="@color/text_on_dark"
         app:cornerRadius="16dp" />
 </LinearLayout>

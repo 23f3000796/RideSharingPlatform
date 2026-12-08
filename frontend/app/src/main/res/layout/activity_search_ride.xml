@@ -31,7 +31,7 @@
         <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_centerInParent="true"
+            android:layout_centerHorizontal="true"
             android:orientation="vertical"
             android:gravity="center">
 
@@ -309,17 +309,14 @@
                     android:visibility="gone">
 
                     <!-- Vehicle Filters -->
-                    <HorizontalScrollView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:scrollbars="none"
-                        android:layout_marginBottom="12dp">
-
-                        <LinearLayout
-                            android:id="@+id/layoutFilterChips"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:orientation="horizontal">
+                    <com.google.android.material.chip.ChipGroup
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/layoutFilterChips"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="12dp"
+    app:chipSpacingHorizontal="8dp"
+    app:chipSpacingVertical="8dp">
 
                             <TextView
                                 android:id="@+id/chipFilterAll"
@@ -327,7 +324,6 @@
                                 android:layout_height="34dp"
                                 android:paddingStart="18dp"
                                 android:paddingEnd="18dp"
-                                android:layout_marginEnd="8dp"
                                 android:background="@drawable/bg_filter_chip"
                                 android:gravity="center"
                                 android:text="@string/filter_all"
@@ -341,7 +337,6 @@
                                 android:layout_height="34dp"
                                 android:paddingStart="18dp"
                                 android:paddingEnd="18dp"
-                                android:layout_marginEnd="8dp"
                                 android:background="@drawable/bg_filter_chip"
                                 android:gravity="center"
                                 android:text="@string/vehicle_scooter"
@@ -354,7 +349,6 @@
                                 android:layout_height="34dp"
                                 android:paddingStart="18dp"
                                 android:paddingEnd="18dp"
-                                android:layout_marginEnd="8dp"
                                 android:background="@drawable/bg_filter_chip"
                                 android:gravity="center"
                                 android:text="@string/vehicle_bike"
@@ -367,7 +361,6 @@
                                 android:layout_height="34dp"
                                 android:paddingStart="18dp"
                                 android:paddingEnd="18dp"
-                                android:layout_marginEnd="8dp"
                                 android:background="@drawable/bg_filter_chip"
                                 android:gravity="center"
                                 android:text="@string/vehicle_auto"
@@ -380,7 +373,6 @@
                                 android:layout_height="34dp"
                                 android:paddingStart="18dp"
                                 android:paddingEnd="18dp"
-                                android:layout_marginEnd="8dp"
                                 android:background="@drawable/bg_filter_chip"
                                 android:gravity="center"
                                 android:text="@string/vehicle_hatchback"
@@ -393,7 +385,6 @@
                                 android:layout_height="34dp"
                                 android:paddingStart="18dp"
                                 android:paddingEnd="18dp"
-                                android:layout_marginEnd="8dp"
                                 android:background="@drawable/bg_filter_chip"
                                 android:gravity="center"
                                 android:text="@string/vehicle_sedan"
@@ -406,7 +397,6 @@
                                 android:layout_height="34dp"
                                 android:paddingStart="18dp"
                                 android:paddingEnd="18dp"
-                                android:layout_marginEnd="8dp"
                                 android:background="@drawable/bg_filter_chip"
                                 android:gravity="center"
                                 android:text="@string/vehicle_suv"
@@ -425,9 +415,7 @@
                                 android:textColor="@color/text_primary"
                                 android:textSize="13sp" />
 
-                        </LinearLayout>
-
-                    </HorizontalScrollView>
+                        </com.google.android.material.chip.ChipGroup>
 
                     <!-- Gender Filters -->
                     <LinearLayout

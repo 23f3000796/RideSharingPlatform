@@ -3,6 +3,7 @@ package com.example.ridesharingapp
 import android.app.Activity
 import android.app.Application
 import android.os.Bundle
+import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import android.content.Intent
@@ -16,6 +17,7 @@ class RideSharingApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO)
         SessionManager.init(this)
         registerActivityLifecycleCallbacks(BottomInsetPadding)
         appScope.launch {

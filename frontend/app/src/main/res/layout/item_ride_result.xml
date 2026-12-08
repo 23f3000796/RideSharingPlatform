@@ -268,7 +268,9 @@
                 android:text="View"
                 android:textAllCaps="false"
                 android:textSize="13sp"
-                app:backgroundTint="@color/accent_blue"
+                android:background="@drawable/bg_button_small"
+                app:backgroundTint="@null"
+                android:textColor="@color/text_on_dark"
                 app:cornerRadius="12dp" />
         </LinearLayout>
     </LinearLayout>

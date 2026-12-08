@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/ic_launcher_background"
+    android:clipChildren="false">
+
+    <View android:id="@+id/glow" android:layout_width="440dp" android:layout_height="440dp"
+        android:layout_gravity="center" android:translationY="-46dp" android:alpha="0" android:background="@drawable/bg_splash_glow" />
+    <View android:id="@+id/ring1" android:layout_width="300dp" android:layout_height="300dp"
+        android:layout_gravity="center" android:translationY="-61dp" android:alpha="0" android:background="@drawable/bg_splash_ring" />
+    <View android:id="@+id/ring2" android:layout_width="300dp" android:layout_height="300dp"
+        android:layout_gravity="center" android:translationY="-61dp" android:alpha="0" android:background="@drawable/bg_splash_ring" />
+
+    <FrameLayout android:layout_width="match_parent" android:layout_height="340dp"
+        android:layout_gravity="center" android:clipChildren="false">
+        <ImageView android:id="@+id/road" android:layout_width="220dp" android:layout_height="208.5dp"
+            android:layout_gravity="center_horizontal" android:src="@drawable/splash_road" android:importantForAccessibility="no" />
+        <ImageView android:id="@+id/pinBig" android:layout_width="220dp" android:layout_height="208.5dp"
+            android:layout_gravity="center_horizontal" android:src="@drawable/splash_pin_big" android:importantForAccessibility="no" />
+        <ImageView android:id="@+id/pinSmall" android:layout_width="220dp" android:layout_height="208.5dp"
+            android:layout_gravity="center_horizontal" android:src="@drawable/splash_pin_small" android:importantForAccessibility="no" />
+        <ImageView android:id="@+id/full" android:layout_width="220dp" android:layout_height="208.5dp"
+            android:layout_gravity="center_horizontal" android:src="@drawable/splash_full" android:importantForAccessibility="no" />
+        <TextView android:id="@+id/name" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="228dp" android:gravity="center" android:text="@string/app_name" android:textColor="#FFFFFF"
+            android:textSize="52sp" android:fontFamily="@font/jakarta_800" android:alpha="0" />
+        <TextView android:id="@+id/tagline" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="308dp" android:gravity="center" android:text="@string/splash_tagline" android:textColor="#D5E0FF"
+            android:textSize="15sp" android:fontFamily="@font/jakarta_600" android:alpha="0" />
+    </FrameLayout>
+</FrameLayout>

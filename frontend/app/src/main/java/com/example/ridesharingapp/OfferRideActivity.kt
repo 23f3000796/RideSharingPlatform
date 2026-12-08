@@ -174,7 +174,7 @@ class OfferRideActivity : AppCompatActivity() {
     private fun selectSeatChip(index: Int) {
         val cap = if (selectedVehicle.isEmpty()) 6 else seatCapacity(selectedVehicle)
         if (index + 1 > cap) {
-            Toast.makeText(this, "A ${selectedVehicle.lowercase()} can carry at most $cap passenger(s)", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "A ${selectedVehicle.lowercase()} can carry at most ${UiKit.plural(cap, "passenger")}", Toast.LENGTH_SHORT).show()
             return
         }
         selectedSeats = index + 1
@@ -245,7 +245,7 @@ class OfferRideActivity : AppCompatActivity() {
             } else {
                 String.format(Locale.getDefault(), "≈ %.1f km", tripKm)
             }
-            "$distance · cost split between you and $selectedSeats passenger(s)"
+            "$distance · cost split between you and ${UiKit.plural(selectedSeats, "passenger")}"
         }
     }
 

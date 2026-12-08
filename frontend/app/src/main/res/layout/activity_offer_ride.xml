@@ -199,25 +199,22 @@
                 android:textStyle="bold"
                 android:layout_marginBottom="12dp" />
 
-            <HorizontalScrollView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:scrollbars="none"
-                android:layout_marginBottom="24dp">
-                <LinearLayout
-                    android:id="@+id/layoutVehicle"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal">
-                    <TextView android:id="@+id/chipScooter" android:layout_width="wrap_content" android:layout_height="44dp" android:paddingStart="16dp" android:paddingEnd="16dp" android:layout_marginEnd="8dp" android:background="@drawable/bg_vehicle_chip" android:gravity="center" android:text="Scooter" android:textStyle="bold" />
-                    <TextView android:id="@+id/chipBike" android:layout_width="wrap_content" android:layout_height="44dp" android:paddingStart="16dp" android:paddingEnd="16dp" android:layout_marginEnd="8dp" android:background="@drawable/bg_vehicle_chip" android:gravity="center" android:text="Bike" android:textStyle="bold" />
-                    <TextView android:id="@+id/chipAuto" android:layout_width="wrap_content" android:layout_height="44dp" android:paddingStart="16dp" android:paddingEnd="16dp" android:layout_marginEnd="8dp" android:background="@drawable/bg_vehicle_chip" android:gravity="center" android:text="Auto" android:textStyle="bold" />
-                    <TextView android:id="@+id/chipHatchback" android:layout_width="wrap_content" android:layout_height="44dp" android:paddingStart="16dp" android:paddingEnd="16dp" android:layout_marginEnd="8dp" android:background="@drawable/bg_vehicle_chip" android:gravity="center" android:text="Hatchback" android:textStyle="bold" />
-                    <TextView android:id="@+id/chipSedan" android:layout_width="wrap_content" android:layout_height="44dp" android:paddingStart="16dp" android:paddingEnd="16dp" android:layout_marginEnd="8dp" android:background="@drawable/bg_vehicle_chip" android:gravity="center" android:text="Sedan" android:textStyle="bold" />
-                    <TextView android:id="@+id/chipSuv" android:layout_width="wrap_content" android:layout_height="44dp" android:paddingStart="16dp" android:paddingEnd="16dp" android:layout_marginEnd="8dp" android:background="@drawable/bg_vehicle_chip" android:gravity="center" android:text="SUV" android:textStyle="bold" />
+            <com.google.android.material.chip.ChipGroup
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/layoutVehicle"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="24dp"
+    app:chipSpacingHorizontal="8dp"
+    app:chipSpacingVertical="8dp">
+                    <TextView android:id="@+id/chipScooter" android:layout_width="wrap_content" android:layout_height="44dp" android:paddingStart="16dp" android:paddingEnd="16dp" android:background="@drawable/bg_vehicle_chip" android:gravity="center" android:text="Scooter" android:textStyle="bold" />
+                    <TextView android:id="@+id/chipBike" android:layout_width="wrap_content" android:layout_height="44dp" android:paddingStart="16dp" android:paddingEnd="16dp" android:background="@drawable/bg_vehicle_chip" android:gravity="center" android:text="Bike" android:textStyle="bold" />
+                    <TextView android:id="@+id/chipAuto" android:layout_width="wrap_content" android:layout_height="44dp" android:paddingStart="16dp" android:paddingEnd="16dp" android:background="@drawable/bg_vehicle_chip" android:gravity="center" android:text="Auto" android:textStyle="bold" />
+                    <TextView android:id="@+id/chipHatchback" android:layout_width="wrap_content" android:layout_height="44dp" android:paddingStart="16dp" android:paddingEnd="16dp" android:background="@drawable/bg_vehicle_chip" android:gravity="center" android:text="Hatchback" android:textStyle="bold" />
+                    <TextView android:id="@+id/chipSedan" android:layout_width="wrap_content" android:layout_height="44dp" android:paddingStart="16dp" android:paddingEnd="16dp" android:background="@drawable/bg_vehicle_chip" android:gravity="center" android:text="Sedan" android:textStyle="bold" />
+                    <TextView android:id="@+id/chipSuv" android:layout_width="wrap_content" android:layout_height="44dp" android:paddingStart="16dp" android:paddingEnd="16dp" android:background="@drawable/bg_vehicle_chip" android:gravity="center" android:text="SUV" android:textStyle="bold" />
                     <TextView android:id="@+id/chipCuv" android:layout_width="wrap_content" android:layout_height="44dp" android:paddingStart="16dp" android:paddingEnd="16dp" android:background="@drawable/bg_vehicle_chip" android:gravity="center" android:text="CUV" android:textStyle="bold" />
-                </LinearLayout>
-            </HorizontalScrollView>
+                </com.google.android.material.chip.ChipGroup>
 
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"

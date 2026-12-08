@@ -29,6 +29,7 @@ class SearchRideActivity : AppCompatActivity() {
     companion object {
         const val EXTRA_RIDE = "EXTRA_RIDE"
         const val EXTRA_TRIP = "EXTRA_TRIP"
+        const val EXTRA_TO_CAMPUS = "EXTRA_TO_CAMPUS"
     }
 
     private lateinit var binding: ActivitySearchRideBinding
@@ -69,6 +70,13 @@ class SearchRideActivity : AppCompatActivity() {
         selectGenderChip(0)
         binding.tvSearchDate.text = "Any day"
         binding.tvSortLabel.text = sortLabel(viewModel.sort)
+
+        if (toLat == null && intent.getBooleanExtra(EXTRA_TO_CAMPUS, false)) {
+            toLat = BuildConfig.CAMPUS_LAT
+            toLng = BuildConfig.CAMPUS_LNG
+            toAddress = "SUAS Campus"
+            binding.etTo.setText(toAddress)
+        }
     }
 
     override fun onResume() {

@@ -1,11 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <style name="Theme.RideSharingApp" parent="Theme.Material3.Light.NoActionBar">
+    <style name="Theme.RideSharingApp" parent="Base.NavBar">
+        <item name="android:fontFamily">@font/jakarta</item>
+        <item name="fontFamily">@font/jakarta</item>
+        <item name="textAppearanceLabelLarge">@style/Type.LabelLarge</item>
+        <item name="textAppearanceLabelMedium">@style/Type.LabelMedium</item>
+        <item name="textAppearanceLabelSmall">@style/Type.LabelSmall</item>
+        <item name="textAppearanceBodyLarge">@style/Type.BodyLarge</item>
+        <item name="textAppearanceBodyMedium">@style/Type.BodyMedium</item>
+        <item name="textAppearanceBodySmall">@style/Type.BodySmall</item>
+        <item name="textAppearanceTitleLarge">@style/Type.TitleLarge</item>
+        <item name="textAppearanceTitleMedium">@style/Type.TitleMedium</item>
+        <item name="textAppearanceTitleSmall">@style/Type.TitleSmall</item>
+        <item name="android:colorBackground">@color/background_light</item>
         <item name="colorPrimary">@color/primary_dark_blue</item>
         <item name="colorSecondary">@color/accent_blue</item>
         <item name="android:statusBarColor">@color/status_bar</item>
-        <item name="android:navigationBarColor">@color/primary_dark_blue</item>
+        <item name="android:windowBackground">@color/background_light</item>
         <!-- Material 3 tints cards/dialogs with surface-container colours (grey-purple by default). Keep them white. -->
         <item name="colorSurface">@color/card_background</item>
         <item name="colorSurfaceContainerLowest">@color/card_background</item>
@@ -22,7 +34,54 @@
     <!-- White cards everywhere (no Material 3 elevation tint) -->
     <style name="AppCard" parent="Widget.Material3.CardView.Elevated">
         <item name="cardBackgroundColor">@color/card_background</item>
+        <item name="cardCornerRadius">16dp</item>
         <item name="android:outlineAmbientShadowColor">#33000000</item>
         <item name="android:outlineSpotShadowColor">#33000000</item>
+    </style>
+    <style name="Type.LabelLarge" parent="TextAppearance.Material3.LabelLarge">
+        <item name="android:fontFamily">@font/jakarta</item>
+        <item name="fontFamily">@font/jakarta</item>
+    </style>
+    <style name="Type.LabelMedium" parent="TextAppearance.Material3.LabelMedium">
+        <item name="android:fontFamily">@font/jakarta</item>
+        <item name="fontFamily">@font/jakarta</item>
+    </style>
+    <style name="Type.LabelSmall" parent="TextAppearance.Material3.LabelSmall">
+        <item name="android:fontFamily">@font/jakarta</item>
+        <item name="fontFamily">@font/jakarta</item>
+    </style>
+    <style name="Type.BodyLarge" parent="TextAppearance.Material3.BodyLarge">
+        <item name="android:fontFamily">@font/jakarta</item>
+        <item name="fontFamily">@font/jakarta</item>
+    </style>
+    <style name="Type.BodyMedium" parent="TextAppearance.Material3.BodyMedium">
+        <item name="android:fontFamily">@font/jakarta</item>
+        <item name="fontFamily">@font/jakarta</item>
+    </style>
+    <style name="Type.BodySmall" parent="TextAppearance.Material3.BodySmall">
+        <item name="android:fontFamily">@font/jakarta</item>
+        <item name="fontFamily">@font/jakarta</item>
+    </style>
+    <style name="Type.TitleLarge" parent="TextAppearance.Material3.TitleLarge">
+        <item name="android:fontFamily">@font/jakarta</item>
+        <item name="fontFamily">@font/jakarta</item>
+    </style>
+    <style name="Type.TitleMedium" parent="TextAppearance.Material3.TitleMedium">
+        <item name="android:fontFamily">@font/jakarta</item>
+        <item name="fontFamily">@font/jakarta</item>
+    </style>
+    <style name="Type.TitleSmall" parent="TextAppearance.Material3.TitleSmall">
+        <item name="android:fontFamily">@font/jakarta</item>
+        <item name="fontFamily">@font/jakarta</item>
+    </style>
+
+    <style name="Theme.Raahi.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/splash_system</item>
+        <item name="windowSplashScreenAnimatedIcon">@android:color/transparent</item>
+        <item name="postSplashScreenTheme">@style/Theme.RideSharingApp</item>
+    </style>
+
+    <style name="Base.NavBar" parent="Theme.Material3.Light.NoActionBar">
+        <item name="android:navigationBarColor">@color/primary_dark_blue</item>
     </style>
 </resources>
