@@ -1,3 +1,4 @@
+import { decodePolyline } from '../routing/polyline';
 /**
  * Route matching: "can this driver drop me?"
  *
@@ -217,4 +218,32 @@ export function proRatedFare(pricePerSeat: number, match: RouteMatch, minimumFar
 function round(v: number, digits = 2): number {
   const f = 10 ** digits;
   return Math.round(v * f) / f;
+}
+
+/** A ride's road route if it has one, else the straight line between its endpoints. */
+export function rideRoute(ride: {
+  pickupLat: number; pickupLng: number; dropLat: number; dropLng: number; routePolyline?: string | null;
+}): LatLng[] {
+  if (ride.routePolyline) {
+    const pts = decodePolyline(ride.routePolyline);
+    if (pts.length >= 2) return pts;
+  }
+  return [
+    { lat: ride.pickupLat, lng: ride.pickupLng },
+    { lat: ride.dropLat, lng: ride.dropLng },
+  ];
+}
+
+/**
+ * Fare per seat for a passenger's stretch of a ride. Full price when their points are
+ * unknown or don't match the route (same rules as search, with the wide radius).
+ */
+export function fareForPassenger(
+  ride: { pricePerSeat: number; pickupLat: number; pickupLng: number; dropLat: number; dropLng: number; routePolyline?: string | null },
+  pickup?: LatLng | null,
+  drop?: LatLng | null,
+): number {
+  if (!pickup || !drop) return ride.pricePerSeat;
+  const match = matchPassengerToRoute(rideRoute(ride), pickup, drop, { radiusKm: 5 });
+  return match ? proRatedFare(ride.pricePerSeat, match) : ride.pricePerSeat;
 }

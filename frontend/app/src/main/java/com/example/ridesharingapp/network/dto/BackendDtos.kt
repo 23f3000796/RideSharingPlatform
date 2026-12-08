@@ -202,6 +202,8 @@ data class BookingRequestDto(
     @SerializedName("status") val status: String? = null,
     @SerializedName("createdAt") val createdAt: String? = null,
     @SerializedName("reviewed") val reviewed: Boolean? = null,
+    /** Fare per seat for this passenger's stretch, computed by the server when the request was made. */
+    @SerializedName("farePerSeat") val farePerSeat: Double? = null,
     @SerializedName("ride") val ride: RideDto? = null,
     @SerializedName("passenger") val passenger: UserDto? = null,
 )
@@ -216,6 +218,10 @@ data class RequestBookingBodyDto(
     @SerializedName("pickupAddress") val pickupAddress: String,
     @SerializedName("dropAddress") val dropAddress: String,
     @SerializedName("seatsRequested") val seatsRequested: Int,
+    @SerializedName("pickupLat") val pickupLat: Double? = null,
+    @SerializedName("pickupLng") val pickupLng: Double? = null,
+    @SerializedName("dropLat") val dropLat: Double? = null,
+    @SerializedName("dropLng") val dropLng: Double? = null,
 )
 
 // ---------------------------------------------------------- reviews/sos

@@ -260,7 +260,8 @@ class MyRidesActivity : AppCompatActivity() {
                 b.tvDriverOrPassenger.text = (if (isDriver) "Passenger: " else "Driver: ") + r.counterpartyDetail.orEmpty()
                 b.tvMeta.text = buildString {
                     append(if (r.seatsRequested == 1) "1 seat" else "${r.seatsRequested} seats")
-                    if (r.pricePerSeat > 0) append(" · ₹${r.pricePerSeat * r.seatsRequested}")
+                    if (r.farePerSeat > 0) append(" · ₹${r.farePerSeat * r.seatsRequested}")
+                    if (r.farePerSeat in 1 until r.pricePerSeat) append(" (partial trip)")
                     if (isDriver && r.passengerRating > 0f) append(" · ★ ${UiKit.rating(r.passengerRating)}")
                     if (!isDriver && r.vehicleLabel.isNotBlank()) append(" · ${r.vehicleLabel}")
                 }

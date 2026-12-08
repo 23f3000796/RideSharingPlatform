@@ -269,6 +269,7 @@ object ModelMapper {
             driverName = driverName,
             vehicleLabel = vehicle,
             pricePerSeat = ride?.pricePerSeat ?: 0,
+            farePerSeat = dto.farePerSeat?.let { Math.round(it).toInt() } ?: (ride?.pricePerSeat ?: 0),
             reviewed = dto.reviewed == true,
         )
     }

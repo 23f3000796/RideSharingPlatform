@@ -1,4 +1,4 @@
-import { IsString, IsInt, Min, Max, IsNotEmpty, IsUUID, MaxLength } from 'class-validator';
+import { IsString, IsInt, Min, Max, IsNotEmpty, IsUUID, MaxLength, IsOptional, IsLatitude, IsLongitude } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class RequestBookingDto {
@@ -23,4 +23,20 @@ export class RequestBookingDto {
   @Min(1)
   @Max(8)
   seatsRequested: number;
+
+  @ApiProperty({ required: false, description: 'Passenger pickup latitude (used to price a partial trip)' })
+  @IsOptional() @IsLatitude()
+  pickupLat?: number;
+
+  @ApiProperty({ required: false })
+  @IsOptional() @IsLongitude()
+  pickupLng?: number;
+
+  @ApiProperty({ required: false })
+  @IsOptional() @IsLatitude()
+  dropLat?: number;
+
+  @ApiProperty({ required: false })
+  @IsOptional() @IsLongitude()
+  dropLng?: number;
 }

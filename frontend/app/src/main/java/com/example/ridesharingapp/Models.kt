@@ -141,6 +141,8 @@ data class BookingRequest(
     val driverName: String = "",
     val vehicleLabel: String = "",
     val pricePerSeat: Int = 0,
+    /** What this passenger pays per seat (pro-rated for a partial trip). */
+    val farePerSeat: Int = pricePerSeat,
     val reviewed: Boolean = false,
 ) : Parcelable {
     /** Who this user would rate for this booking. */

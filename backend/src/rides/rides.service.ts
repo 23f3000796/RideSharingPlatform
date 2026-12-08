@@ -10,9 +10,8 @@ import { CreateRideDto } from './dto/create-ride.dto';
 import { SearchRideDto } from './dto/search-ride.dto';
 import { PaginationQueryDto } from '../common/dto/pagination-query.dto';
 import { APP_CONSTANTS, levelForPoints } from '../common/constants/app.constants';
-import { haversineKm, matchPassengerToRoute, proRatedFare, LatLng } from './route-matching';
+import { haversineKm, matchPassengerToRoute, proRatedFare, rideRoute, LatLng } from './route-matching';
 import { RoutingService } from '../routing/routing.service';
-import { decodePolyline } from '../routing/polyline';
 
 const DRIVER_PUBLIC_SELECT = {
   id: true,
@@ -34,17 +33,7 @@ export class RidesService {
     private routing: RoutingService,
   ) {}
 
-  /** Road route if OSRM answers, else the straight line between the endpoints. */
-  private routeOf(ride: { pickupLat: number; pickupLng: number; dropLat: number; dropLng: number; routePolyline?: string | null }): LatLng[] {
-    if (ride.routePolyline) {
-      const pts = decodePolyline(ride.routePolyline);
-      if (pts.length >= 2) return pts;
-    }
-    return [
-      { lat: ride.pickupLat, lng: ride.pickupLng },
-      { lat: ride.dropLat, lng: ride.dropLng },
-    ];
-  }
+  private routeOf = rideRoute;
 
   /** Preview the road route before publishing (distance, duration, polyline). */
   async previewRoute(from: LatLng, to: LatLng) {

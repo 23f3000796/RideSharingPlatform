@@ -122,6 +122,12 @@ model BookingRequest {
   pickupAddress  String
   dropAddress    String
   seatsRequested Int
+  // Passenger's own points and the fare per seat for their stretch, computed by the server
+  pickupLat      Float?
+  pickupLng      Float?
+  dropLat        Float?
+  dropLng        Float?
+  farePerSeat    Float?
   status         BookingStatus @default(PENDING)
   
   createdAt      DateTime      @default(now())
