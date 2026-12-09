@@ -4,8 +4,6 @@ import android.content.Intent
 import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
-import android.widget.Toast
-import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.example.ridesharingapp.databinding.ActivityRideDetailsBinding
@@ -13,7 +11,6 @@ import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.GoogleMap
 import com.google.android.gms.maps.OnMapReadyCallback
 import com.google.android.gms.maps.SupportMapFragment
-import com.google.android.gms.maps.model.BitmapDescriptorFactory
 import com.google.android.gms.maps.model.Dash
 import com.google.android.gms.maps.model.Gap
 import com.google.android.gms.maps.model.LatLng
@@ -27,7 +24,7 @@ import java.util.Locale
  * Ride details: driver, route, how the ride fits the passenger's own trip, seat picker
  * and the request / cancel action. Also reachable for drivers (read-only "hosting" view).
  */
-class RideDetailsActivity : AppCompatActivity(), OnMapReadyCallback {
+class RideDetailsActivity : BaseActivity(), OnMapReadyCallback {
 
     private lateinit var binding: ActivityRideDetailsBinding
     private var ride: RideResult? = null
@@ -38,20 +35,30 @@ class RideDetailsActivity : AppCompatActivity(), OnMapReadyCallback {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        drawUnderStatusBar()
         binding = ActivityRideDetailsBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        setSupportActionBar(binding.toolbar)
-        supportActionBar?.setDisplayHomeAsUpEnabled(true)
-        supportActionBar?.setDisplayShowTitleEnabled(false)
-        binding.toolbar.setNavigationOnClickListener { finish() }
+        binding.topBar.marginBelowStatusBar()
+        binding.onRide.onTop.marginBelowStatusBar()
+        binding.onRide.onBack.setOnClickListener { finish() }
+        binding.onRide.onSos.setOnClickListener { SafetyManager.triggerEmergencySOS(this, ride?.toSos()) }
+        binding.onRide.onShare.setOnClickListener { ride?.let { UiKit.shareText(this, UiKit.shareRideText(it), "Share trip details") } }
+        binding.btnBack.setOnClickListener { finish() }
+        // Keep the route in view above the sheet
+        binding.sheet.addOnLayoutChangeListener { v, _, top, _, bottom, _, oldTop, _, oldBottom ->
+            if (bottom - top != oldBottom - oldTop) {
+                googleMap?.setPadding(0, binding.topBar.bottom, 0, v.height)
+                drawMap(fitCamera = true)
+            }
+        }
 
         ride = parcelable(SearchRideActivity.EXTRA_RIDE)
         trip = parcelable(SearchRideActivity.EXTRA_TRIP)
 
         val initial = ride
         if (initial == null) {
-            Toast.makeText(this, "Ride details not found", Toast.LENGTH_SHORT).show()
+            message("Ride details not found")
             finish()
             return
         }
@@ -100,14 +107,15 @@ class RideDetailsActivity : AppCompatActivity(), OnMapReadyCallback {
         binding.btnSeatMinus.setOnClickListener { changeSeats(-1) }
         binding.btnSeatPlus.setOnClickListener { changeSeats(+1) }
         binding.btnShare.setOnClickListener { ride?.let { UiKit.shareText(this, UiKit.shareRideText(it), "Share trip details") } }
-        binding.btnSOS.setOnClickListener { SafetyManager.triggerEmergencySOS(this, ride?.rideId) }
+        binding.btnSOS.setOnClickListener { SafetyManager.triggerEmergencySOS(this, ride?.toSos()) }
         binding.btnRequestRide.setOnClickListener { onPrimaryAction() }
+        binding.btnCancelBooking.setOnClickListener { ride?.let { confirmCancel(it) } }
     }
 
     private fun changeSeats(delta: Int) {
         val max = (ride?.seatsLeft ?: 1).coerceIn(1, 8)
         seats = (seats + delta).coerceIn(1, max)
-        binding.tvSeatCount.text = seats.toString()
+        binding.tvSeatCount.text = UiKit.plural(seats, "seat")
         ride?.let { bindPrice(it) }
     }
 
@@ -125,31 +133,60 @@ class RideDetailsActivity : AppCompatActivity(), OnMapReadyCallback {
         val mine = isMine(r)
 
         binding.tvAvatar.text = UiKit.initials(r.driverName)
-        binding.tvAvatar.background = UiKit.circle(r.avatarColor)
+        binding.tvAvatar.background = UiKit.circle(0xFFEAF0FF.toInt())
         binding.tvDriverName.text = if (mine) "${r.driverName} (you)" else r.driverName
         UiKit.setVisible(binding.imgVerified, r.driverVerified)
-        binding.tvRating.text = "${UiKit.rating(r.driverRating)} · Level ${r.driverLevel}"
+        binding.tvRating.text = "★ ${UiKit.rating(r.driverRating)} · Level ${r.driverLevel}"
+        binding.tvTime.text = r.time
+        binding.tvDate.text = r.date
         binding.tvPickup.text = r.pickupAddress
         binding.tvDrop.text = r.dropAddress
-        binding.tvVehicle.text = listOf(r.vehicleType, r.vehicleNumber).filter { it.isNotBlank() }.joinToString(" • ").ifEmpty { "Vehicle details not added" }
-        binding.tvTime.text = "${r.date} • ${r.time}" + (r.routeKm?.let { String.format(Locale.getDefault(), "  ·  %.1f km", it) } ?: "") +
-            (r.routeDurationMin?.let { "  ·  ~${it.toInt().coerceAtLeast(1)} min" } ?: "")
-        binding.tvSeatsLeft.text = when {
-            r.seatsLeft <= 0 -> "Ride is full"
-            else -> "${r.seatsLeft} of ${r.totalSeats} seats left"
-        }
-        if (r.passengerNames.isNotEmpty()) {
-            binding.tvPassengers.text = "On board: ${r.passengerNames.joinToString(", ")}"
-            UiKit.setVisible(binding.tvPassengers, true)
-        } else {
-            UiKit.setVisible(binding.tvPassengers, false)
-        }
+        val away = r.match?.pickupDistanceKm
+        binding.tvPickupNote.text = if (away != null && away >= 0.1) "Pickup · ${UiKit.km(away)} from you" else "Pickup"
+        val info = listOfNotNull(
+            r.routeKm?.let { String.format(Locale.getDefault(), "%.1f km", it) },
+            r.routeDurationMin?.let { "~${it.toInt().coerceAtLeast(1)} min" },
+        ).joinToString(" · ")
+        binding.tvTripInfo.text = info
+        UiKit.setVisible(binding.tvTripInfo, info.isNotEmpty())
+        binding.tvVehicleType.text = r.vehicleType
+        binding.tvVehicle.text = r.vehicleNumber.ifBlank { if (r.vehicleType.isBlank()) "Vehicle details not added" else "Number plate not added" }
+        val full = r.seatsLeft <= 0
+        binding.tvSeatsLeft.text = if (full) "Full" else "${r.seatsLeft} of ${r.totalSeats} seats left"
+        binding.tvSeatsLeft.setBackgroundResource(if (full) R.drawable.rh_pill_red else R.drawable.rh_green_pill)
+        binding.tvSeatsLeft.setTextColor(getColor(if (full) R.color.danger else R.color.success))
+        binding.tvPassengers.text = "On board: ${r.passengerNames.joinToString(", ")}"
+        UiKit.setVisible(binding.tvPassengers, r.passengerNames.isNotEmpty())
 
         bindMatch(r)
         if (seats > r.seatsLeft) seats = r.seatsLeft.coerceAtLeast(1)
-        binding.tvSeatCount.text = seats.toString()
+        binding.tvSeatCount.text = UiKit.plural(seats, "seat")
         bindPrice(r)
         bindStatusAndAction(r, mine)
+        bindOnRide(r, mine)
+    }
+
+    private fun bindOnRide(r: RideResult, mine: Boolean) {
+        val on = !mine && r.status == "Ongoing" && r.myBookingStatus == "Accepted"
+        UiKit.setVisible(binding.onRide.root, on)
+        UiKit.setVisible(binding.sheet, !on)
+        UiKit.setVisible(binding.topBar, !on)
+        if (!on) return
+        val to = trip?.dropAddress?.takeIf { it.isNotBlank() } ?: r.dropAddress
+        val perSeat = if (r.match != null) r.estimatedFare else r.pricePerSeat
+        val arrival = r.routeDurationMin?.let { r.departureMillis + (it * 60_000).toLong() }
+            ?.takeIf { r.departureMillis > 0 && it > System.currentTimeMillis() }
+        with(binding.onRide) {
+            onDestination.text = UiKit.shortPlace(to)
+            onReach.text = arrival?.let { "Reach by about " + java.text.SimpleDateFormat("h:mm a", Locale.getDefault()).format(java.util.Date(it)) }.orEmpty()
+            UiKit.setVisible(onReach, arrival != null)
+            onAvatar.text = UiKit.initials(r.driverName)
+            onAvatar.background = UiKit.circle(0xFFEAF0FF.toInt())
+            onDriver.text = r.driverName
+            onVehicle.text = "★ ${UiKit.rating(r.driverRating)} · ${r.vehicleType}"
+            onPrice.text = "₹${perSeat * r.myBookingSeats.coerceAtLeast(1)}"
+            onPlate.text = r.vehicleNumber.ifBlank { "Not added" }
+        }
     }
 
     private fun bindMatch(r: RideResult) {
@@ -188,53 +225,107 @@ class RideDetailsActivity : AppCompatActivity(), OnMapReadyCallback {
 
     private fun bindStatusAndAction(r: RideResult, mine: Boolean) {
         val btn = binding.btnRequestRide
+        val driver = UiKit.firstName(r.driverName.ifBlank { "the driver" })
         var canPickSeats = false
+        var showPrice = true
+        var confirmed = false
+        var waiting = false
         btn.isEnabled = !busy
+        binding.tvNote.text = ""
+        UiKit.setVisible(binding.tvDriverStatus, false)
 
         when {
             mine -> {
-                showStatus("YOU ARE HOSTING THIS RIDE · ${r.status.uppercase(Locale.getDefault())}", R.color.purple, R.color.purple_bg)
-                btn.text = if (r.pendingRequests > 0) "Review ${r.pendingRequests} request(s)" else "Manage in My Rides"
-                btn.setBackgroundColor(getColor(R.color.primary_dark_blue))
+                val hosting = if (r.status == "Scheduled") "You’re hosting this ride" else "You’re hosting this ride · ${UiKit.statusLabel(r.status)}"
+                showStatus(hosting, R.color.accent_blue, R.drawable.rh_banner_blue)
+                showPrice = false
+                btn.text = if (r.pendingRequests > 0) "Review ${UiKit.plural(r.pendingRequests, "request")}" else "Manage in My Rides"
+                styleButton(R.drawable.bg_search_button, R.color.text_on_dark)
             }
             r.status != "Scheduled" -> {
-                showStatus("RIDE ${UiKit.statusLabel(r.status).uppercase(Locale.getDefault())}", UiKit.statusColors(r.status).first, UiKit.statusColors(r.status).second)
-                btn.text = if (r.myBookingStatus == "Accepted" || r.myBookingStatus == "Completed") "View in My Rides" else "Not accepting requests"
-                btn.isEnabled = r.myBookingStatus == "Accepted" || r.myBookingStatus == "Completed"
-                btn.setBackgroundColor(getColor(R.color.primary_dark_blue))
+                showStatus("Ride ${UiKit.statusLabel(r.status).lowercase(Locale.getDefault())}", R.color.accent_blue, R.drawable.rh_banner_blue)
+                val open = r.myBookingStatus == "Accepted" || r.myBookingStatus == "Completed"
+                btn.text = if (open) "View in My Rides" else "Not accepting requests"
+                btn.isEnabled = open
+                if (open) styleButton(R.drawable.bg_search_button, R.color.text_on_dark)
+                else styleButton(R.drawable.rh_disabled, R.color.text_secondary)
             }
             r.myBookingStatus == "Pending" -> {
-                showStatus("REQUEST SENT · WAITING FOR DRIVER", R.color.warning, R.color.warning_bg)
+                waiting = true
+                binding.tvWaiting.text = "Waiting for $driver to accept"
                 btn.text = "Cancel request"
-                btn.setBackgroundColor(getColor(R.color.danger))
+                styleButton(0, R.color.danger)
             }
             r.myBookingStatus == "Accepted" -> {
-                showStatus("YOU'RE BOOKED · ${r.myBookingSeats.coerceAtLeast(1)} SEAT(S)", R.color.success, R.color.success_bg)
-                btn.text = "Cancel booking"
-                btn.setBackgroundColor(getColor(R.color.danger))
+                confirmed = true
+                showPrice = false
+                bindTicket(r)
+                btn.text = "Done"
+                styleButton(R.drawable.bg_search_button, R.color.text_on_dark)
             }
             r.seatsLeft <= 0 -> {
-                showStatus(if (r.myBookingStatus == "Rejected") "YOUR REQUEST WAS DECLINED" else "RIDE IS FULL", R.color.danger, R.color.danger_bg)
+                showStatus(if (r.myBookingStatus == "Rejected") "Your request was declined" else "All seats are taken", R.color.danger, R.drawable.rh_banner_red)
+                showPrice = false
                 btn.text = "Ride is full"
                 btn.isEnabled = false
+                styleButton(R.drawable.rh_disabled, R.color.text_secondary)
             }
             else -> {
-                if (r.myBookingStatus == "Rejected") {
-                    showStatus("YOUR LAST REQUEST WAS DECLINED", R.color.danger, R.color.danger_bg)
-                } else {
-                    UiKit.setVisible(binding.tvDriverStatus, false)
-                }
+                val declined = r.myBookingStatus == "Rejected"
+                if (declined) showStatus("Your last request was declined", R.color.danger, R.drawable.rh_banner_red)
                 canPickSeats = true
-                btn.text = if (seats > 1) "Request $seats seats" else "Request to join"
-                btn.setBackgroundColor(getColor(R.color.accent_blue))
+                btn.text = when {
+                    declined -> "Request again"
+                    seats > 1 -> "Request $seats seats"
+                    else -> "Request seat"
+                }
+                styleButton(R.drawable.bg_search_button, R.color.text_on_dark)
+                binding.tvNote.text = "$driver accepts first. You pay $driver directly."
             }
         }
+        if (waiting) binding.tvPriceNote.text = "${UiKit.plural(r.myBookingSeats.coerceAtLeast(1), "seat")} requested"
+        if (waiting) {
+            val perSeat = if (r.match != null) r.estimatedFare else r.pricePerSeat
+            binding.tvPrice.text = "₹${perSeat * r.myBookingSeats.coerceAtLeast(1)}"
+        }
+        UiKit.setVisible(binding.layoutRide, !confirmed)
+        UiKit.setVisible(binding.divider, !confirmed)
+        UiKit.setVisible(binding.layoutConfirmed, confirmed)
+        UiKit.setVisible(binding.btnCancelBooking, confirmed)
+        UiKit.setVisible(binding.btnReached, r.status == "Completed")
+        binding.btnReached.setOnClickListener { UiKit.shareText(this, UiKit.reachedText(r.dropAddress), "Share") }
+        UiKit.setVisible(binding.layoutWaiting, waiting)
+        UiKit.setVisible(binding.layoutPrice, showPrice)
         UiKit.setVisible(binding.layoutSeatPicker, canPickSeats && r.seatsLeft > 1)
+        UiKit.setVisible(binding.tvNote, binding.tvNote.text.isNotEmpty())
     }
 
-    private fun showStatus(text: String, fg: Int, bg: Int) {
+    private fun bindTicket(r: RideResult) {
+        val booked = r.myBookingSeats.coerceAtLeast(1)
+        val perSeat = if (r.match != null) r.estimatedFare else r.pricePerSeat
+        binding.tvConfirmedBy.text = "${UiKit.firstName(r.driverName)} accepted your request · ${UiKit.plural(booked, "seat")}"
+        binding.tvTicketTime.text = r.time
+        binding.tvTicketDate.text = r.date
+        val from = trip?.pickupAddress?.takeIf { it.isNotBlank() } ?: r.pickupAddress
+        val to = trip?.dropAddress?.takeIf { it.isNotBlank() } ?: r.dropAddress
+        binding.tvTicketRoute.text = routeText(from, to)
+        binding.tvTicketDriver.text = UiKit.firstName(r.driverName)
+        binding.tvTicketPlate.text = r.vehicleNumber.ifBlank { "Not added" }
+        binding.tvTicketFare.text = "₹${perSeat * booked}"
+    }
+
+    private fun styleButton(background: Int, textColor: Int) {
+        val btn = binding.btnRequestRide
+        btn.setBackgroundResource(background)
+        btn.setTextColor(getColor(textColor))
+        btn.elevation = if (background == R.drawable.bg_search_button) UiKit.dp(this, 6).toFloat() else 0f
+    }
+
+    private fun showStatus(text: String, fg: Int, background: Int) {
+        binding.tvDriverStatus.text = text
+        binding.tvDriverStatus.setTextColor(getColor(fg))
+        binding.tvDriverStatus.setBackgroundResource(background)
         UiKit.setVisible(binding.tvDriverStatus, true)
-        UiKit.applyPill(binding.tvDriverStatus, text, fg, bg)
     }
 
     private fun onPrimaryAction() {
@@ -246,7 +337,8 @@ class RideDetailsActivity : AppCompatActivity(), OnMapReadyCallback {
                         .putExtra(MyRidesActivity.EXTRA_TAB, if (isMine(r)) MyRidesActivity.TAB_OFFERED else MyRidesActivity.TAB_BOOKED),
                 )
             }
-            r.myBookingStatus == "Pending" || r.myBookingStatus == "Accepted" -> confirmCancel(r)
+            r.myBookingStatus == "Accepted" -> finish()
+            r.myBookingStatus == "Pending" -> confirmCancel(r)
             else -> confirmRequest(r)
         }
     }
@@ -255,15 +347,16 @@ class RideDetailsActivity : AppCompatActivity(), OnMapReadyCallback {
         val perSeat = if (r.match != null) r.estimatedFare else r.pricePerSeat
         val pickup = trip?.pickupAddress?.takeIf { it.isNotBlank() } ?: r.pickupAddress
         val drop = trip?.dropAddress?.takeIf { it.isNotBlank() } ?: r.dropAddress
-        AlertDialog.Builder(this)
-            .setTitle("Request $seats seat(s)?")
-            .setMessage(
-                "Pickup: ${UiKit.shortPlace(pickup)}\nDrop: ${UiKit.shortPlace(drop)}\n" +
-                    "Departure: ${r.date}, ${r.time}\nFare: ₹${perSeat * seats} (pay ${r.driverName.ifBlank { "the driver" }} directly)",
-            )
-            .setPositiveButton("Send request") { _, _ -> sendRequest(r, pickup, drop) }
-            .setNegativeButton("Not now", null)
-            .show()
+        confirmSheet(
+            title = "Request ${UiKit.plural(seats, "seat")}?",
+            headline = routeText(pickup, drop),
+            body = "${r.date}, ${r.time}",
+            amount = "₹${perSeat * seats}",
+            amountNote = "Pay ${r.driverName.ifBlank { "the driver" }} directly",
+            primary = "Send request",
+            onPrimary = { sendRequest(r, pickup, drop) },
+            secondary = "Not now",
+        )
     }
 
     private fun sendRequest(r: RideResult, pickup: String, drop: String) {
@@ -273,11 +366,11 @@ class RideDetailsActivity : AppCompatActivity(), OnMapReadyCallback {
             setBusy(false)
             result.fold(
                 onSuccess = {
-                    AlertDialog.Builder(this@RideDetailsActivity)
-                        .setTitle("Request sent ✅")
-                        .setMessage("${r.driverName.ifBlank { "The driver" }} will review your request. You'll see the status in My Rides.")
-                        .setPositiveButton("OK", null)
-                        .show()
+                    confirmSheet(
+                        title = "Request sent",
+                        body = "${r.driverName.ifBlank { "The driver" }} will review your request. You'll see the status in My Rides.",
+                        primary = "OK",
+                    )
                     refresh()
                 },
                 onFailure = { e -> toast(e.message ?: "Booking failed") },
@@ -290,22 +383,25 @@ class RideDetailsActivity : AppCompatActivity(), OnMapReadyCallback {
             toast("Open My Rides to manage this booking")
             return
         }
-        AlertDialog.Builder(this)
-            .setTitle(if (r.myBookingStatus == "Accepted") "Cancel your booking?" else "Withdraw request?")
-            .setMessage("Your seat will be released for other students.")
-            .setPositiveButton("Yes, cancel") { _, _ ->
+        val accepted = r.myBookingStatus == "Accepted"
+        confirmSheet(
+            title = if (accepted) "Cancel your booking?" else "Withdraw request?",
+            body = "Your seat will be released for other students.",
+            primary = "Keep it",
+            secondary = if (accepted) "Cancel booking" else "Withdraw",
+            destructiveSecondary = true,
+            onSecondary = {
                 setBusy(true)
                 lifecycleScope.launch {
                     val res = RideSharingRepository.cancelBooking(bookingId)
                     setBusy(false)
                     res.fold(
-                        onSuccess = { toast("Booking cancelled"); refresh() },
+                        onSuccess = { message("Booking cancelled", ok = true); refresh() },
                         onFailure = { e -> toast(e.message ?: "Could not cancel") },
                     )
                 }
-            }
-            .setNegativeButton("Keep it", null)
-            .show()
+            },
+        )
     }
 
     private fun setBusy(value: Boolean) {
@@ -314,11 +410,12 @@ class RideDetailsActivity : AppCompatActivity(), OnMapReadyCallback {
         UiKit.setVisible(binding.progressDetails, value)
     }
 
-    private fun toast(msg: String) = Toast.makeText(this, msg, Toast.LENGTH_LONG).show()
+    private fun toast(msg: String) = message(msg)
 
     override fun onMapReady(map: GoogleMap) {
         googleMap = map
         map.uiSettings.isMapToolbarEnabled = false
+        map.setPadding(0, binding.topBar.bottom, 0, binding.sheet.height)
         drawMap(fitCamera = true)
     }
 
@@ -340,9 +437,9 @@ class RideDetailsActivity : AppCompatActivity(), OnMapReadyCallback {
         route.forEach { bounds.include(it) }
 
         map.addMarker(MarkerOptions().position(start).title("Driver starts").snippet(r.pickupAddress)
-            .icon(BitmapDescriptorFactory.defaultMarker(BitmapDescriptorFactory.HUE_GREEN)))
+            .icon(marker(R.drawable.rh_mk_start)).anchor(0.5f, 0.5f))
         map.addMarker(MarkerOptions().position(end).title("Driver ends").snippet(r.dropAddress)
-            .icon(BitmapDescriptorFactory.defaultMarker(BitmapDescriptorFactory.HUE_RED)))
+            .icon(marker(R.drawable.rh_mk_end)).anchor(0.5f, 0.5f))
         map.addPolyline(
             PolylineOptions().addAll(route).width(12f).color(getColor(R.color.accent_blue)).geodesic(road == null)
                 .apply { if (road == null) pattern(listOf(Dash(30f), Gap(16f))) },
@@ -353,9 +450,9 @@ class RideDetailsActivity : AppCompatActivity(), OnMapReadyCallback {
             val myDrop = LatLng(t.dropLat, t.dropLng)
             bounds.include(myPickup).include(myDrop)
             map.addMarker(MarkerOptions().position(myPickup).title("Your pickup").snippet(t.pickupAddress)
-                .icon(BitmapDescriptorFactory.defaultMarker(BitmapDescriptorFactory.HUE_AZURE)))
+                .icon(marker(R.drawable.rh_mk_you)).anchor(0.5f, 0.5f))
             map.addMarker(MarkerOptions().position(myDrop).title("Your destination").snippet(t.dropAddress)
-                .icon(BitmapDescriptorFactory.defaultMarker(BitmapDescriptorFactory.HUE_VIOLET)))
+                .icon(marker(R.drawable.rh_mk_end)).anchor(0.5f, 0.5f))
             r.match?.let { m ->
                 val stretch = Polyline.slice(route, m.pickupFraction, m.dropFraction)
                 val pOnRoute = stretch.firstOrNull() ?: pointAlong(start, end, m.pickupFraction)

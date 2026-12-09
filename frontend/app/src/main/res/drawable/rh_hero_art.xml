@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@drawable/rh_hero_map" />
+    <item><shape><gradient android:angle="270" android:startColor="#00121A3A" android:centerColor="#00121A3A" android:endColor="#121A3A" /></shape></item>
+</layer-list>

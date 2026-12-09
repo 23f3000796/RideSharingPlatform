@@ -271,6 +271,7 @@ object ModelMapper {
             pricePerSeat = ride?.pricePerSeat ?: 0,
             farePerSeat = dto.farePerSeat?.let { Math.round(it).toInt() } ?: (ride?.pricePerSeat ?: 0),
             reviewed = dto.reviewed == true,
+            departureMillis = parseIso(ride?.departureTime)?.time ?: 0L,
         )
     }
 

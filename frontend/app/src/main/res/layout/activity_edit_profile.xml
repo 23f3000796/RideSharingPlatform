@@ -1,248 +1,68 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@color/background_light"
-    android:orientation="vertical">
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="@drawable/bg_header_curve"
-        android:gravity="center_vertical"
-        android:paddingStart="20dp"
-        android:paddingTop="40dp"
-        android:paddingEnd="20dp"
-        android:paddingBottom="20dp">
-
-        <ImageView
-            android:id="@+id/btnBack"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:background="@drawable/bg_icon_circle_white"
-            android:contentDescription="Back"
-            android:padding="10dp"
-            android:src="@drawable/ic_back_arrow"
-            app:tint="@color/text_primary" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="16dp"
-            android:text="Edit profile"
-            android:textColor="@android:color/white"
-            android:textSize="22sp"
-            android:textStyle="bold" />
-    </LinearLayout>
-
-    <ScrollView
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1">
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:padding="20dp">
-
-            <TextView style="@style/FormLabel" android:layout_marginTop="0dp" android:text="BASICS" />
-
-            <com.google.android.material.textfield.TextInputLayout
-                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:hint="Full name">
-
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/etName"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:inputType="textPersonName|textCapWords"
-                    android:maxLength="80" />
-            </com.google.android.material.textfield.TextInputLayout>
-
-            <com.google.android.material.textfield.TextInputLayout
-                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:hint="Department">
-
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/etDepartment"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:inputType="textCapWords"
-                    android:maxLength="80" />
-            </com.google.android.material.textfield.TextInputLayout>
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp">
-
-                <com.google.android.material.textfield.TextInputLayout
-                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginEnd="6dp"
-                    android:layout_weight="1"
-                    android:hint="Course (e.g. B.Tech)">
-
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/etCourse"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:inputType="textCapCharacters"
-                        android:maxLength="40" />
-                </com.google.android.material.textfield.TextInputLayout>
-
-                <com.google.android.material.textfield.TextInputLayout
-                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="6dp"
-                    android:layout_weight="0.6"
-                    android:hint="Year">
-
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/etYear"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:inputType="number"
-                        android:maxLength="1" />
-                </com.google.android.material.textfield.TextInputLayout>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:tools="http://schemas.android.com/tools" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/background_light" android:orientation="vertical">
+    <androidx.core.widget.NestedScrollView android:id="@+id/page" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+            <FrameLayout android:layout_width="match_parent" android:layout_height="292dp">
+                <ImageView android:id="@+id/ivArt" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" android:importantForAccessibility="no" />
+                <ImageView android:id="@+id/ivAvatar" android:layout_width="match_parent" android:layout_height="220dp" android:layout_gravity="bottom" android:contentDescription="Your avatar" />
+                <LinearLayout android:id="@+id/topBar" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:paddingHorizontal="14dp" android:gravity="center_vertical"><ImageView android:id="@+id/btnBack" android:layout_width="40dp" android:layout_height="40dp" android:background="@drawable/rh_circle_white" android:src="@drawable/rh_ic_chevron_back" android:scaleType="center" android:contentDescription="Back" android:elevation="4dp" /><Space android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" /></LinearLayout>
+                <TextView android:id="@+id/btnAvatar" style="@style/Rh.Strong" android:layout_width="wrap_content" android:layout_gravity="bottom|end" android:layout_marginEnd="14dp" android:layout_marginBottom="36dp" android:textColor="@color/accent_blue" android:layout_height="40dp" android:background="@drawable/rh_chip_white" android:gravity="center" android:includeFontPadding="false" android:paddingHorizontal="14dp" android:text="Change avatar" android:textSize="12sp" android:elevation="4dp" />
+            </FrameLayout>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="-24dp" android:background="@drawable/rh_sheet_grey" android:orientation="vertical" android:paddingHorizontal="14dp" android:paddingVertical="18dp">
+                <TextView style="@style/Rh.Title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="22sp" android:text="Edit profile"  />
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:background="@drawable/rh_card" android:orientation="vertical" android:paddingHorizontal="16dp" android:paddingBottom="6dp">
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:orientation="vertical" android:paddingHorizontal="0dp" android:paddingVertical="10dp">
+                <TextView style="@style/Rh.Small" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="11sp" android:text="Full name"  />
+                <EditText android:id="@+id/etName" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@null" android:padding="0dp" android:fontFamily="@font/jakarta_800" android:textSize="15sp" android:textColor="@color/text_primary" android:textColorHint="#B6BCCB" android:inputType="textCapWords" />
             </LinearLayout>
-
-            <TextView style="@style/FormLabel" android:text="GENDER" />
-
-            <com.google.android.material.chip.ChipGroup
-                android:id="@+id/groupGender"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                app:singleSelection="true">
-
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/chipMale"
-                    style="@style/Widget.Material3.Chip.Filter"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Male" />
-
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/chipFemale"
-                    style="@style/Widget.Material3.Chip.Filter"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Female" />
-
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/chipOther"
-                    style="@style/Widget.Material3.Chip.Filter"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Other" />
-            </com.google.android.material.chip.ChipGroup>
-
-            <TextView style="@style/FormLabel" android:text="BLOOD GROUP" />
-
-            <com.google.android.material.chip.ChipGroup
-                android:id="@+id/groupBlood"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                app:singleSelection="true" />
-
-            <TextView style="@style/FormLabel" android:text="VEHICLE" />
-
-            <com.google.android.material.textfield.TextInputLayout
-                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:hint="Vehicle number (if you drive)">
-
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/etVehicle"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:inputType="textCapCharacters"
-                    android:maxLength="20" />
-            </com.google.android.material.textfield.TextInputLayout>
-
-            <TextView style="@style/FormLabel" android:text="EMERGENCY CONTACT" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="8dp"
-                android:text="Used by SOS to call or text your location."
-                android:textColor="@color/text_secondary"
-                android:textSize="12sp" />
-
-            <com.google.android.material.textfield.TextInputLayout
-                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:hint="Contact name">
-
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/etContactName"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:inputType="textPersonName|textCapWords"
-                    android:maxLength="60" />
-            </com.google.android.material.textfield.TextInputLayout>
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp">
-
-                <com.google.android.material.textfield.TextInputLayout
-                    android:id="@+id/tilPhone"
-                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginEnd="6dp"
-                    android:layout_weight="1"
-                    android:hint="Phone">
-
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/etContactPhone"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:inputType="phone"
-                        android:maxLength="20" />
-                </com.google.android.material.textfield.TextInputLayout>
-
-                <com.google.android.material.textfield.TextInputLayout
-                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="6dp"
-                    android:layout_weight="0.8"
-                    android:hint="Relation">
-
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/etContactRelation"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:inputType="textCapWords"
-                        android:maxLength="30" />
-                </com.google.android.material.textfield.TextInputLayout>
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginTop="10dp" android:orientation="vertical" android:paddingHorizontal="0dp" android:paddingVertical="10dp">
+                <TextView style="@style/Rh.Small" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="11sp" android:text="Department"  />
+                <EditText android:id="@+id/etDepartment" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@null" android:padding="0dp" android:fontFamily="@font/jakarta_800" android:textSize="15sp" android:textColor="@color/text_primary" android:textColorHint="#B6BCCB" android:inputType="textCapWords" />
+            </LinearLayout>
+                    <Space android:layout_width="8dp" android:layout_height="1dp" />
+                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginTop="10dp" android:orientation="vertical" android:paddingHorizontal="0dp" android:paddingVertical="10dp">
+                <TextView style="@style/Rh.Small" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="11sp" android:text="Course"  />
+                <EditText android:id="@+id/etCourse" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@null" android:padding="0dp" android:fontFamily="@font/jakarta_800" android:textSize="15sp" android:textColor="@color/text_primary" android:textColorHint="#B6BCCB" android:inputType="textCapWords" />
+            </LinearLayout>
+                </LinearLayout>
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp">
+                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="0dp" android:orientation="vertical" android:paddingHorizontal="0dp" android:paddingVertical="8dp">
+                    <TextView style="@style/Rh.Small" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="11sp" android:text="Year"  />
+                    <Spinner android:id="@+id/spYear" android:layout_width="match_parent" android:layout_height="32dp" android:contentDescription="Year" />
+                </LinearLayout><LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="8dp" android:orientation="vertical" android:paddingHorizontal="0dp" android:paddingVertical="8dp">
+                    <TextView style="@style/Rh.Small" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="11sp" android:text="Gender"  />
+                    <Spinner android:id="@+id/spGender" android:layout_width="match_parent" android:layout_height="32dp" android:contentDescription="Gender" />
+                </LinearLayout><LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="8dp" android:orientation="vertical" android:paddingHorizontal="0dp" android:paddingVertical="8dp">
+                    <TextView style="@style/Rh.Small" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="11sp" android:text="Blood group"  />
+                    <Spinner android:id="@+id/spBlood" android:layout_width="match_parent" android:layout_height="32dp" android:contentDescription="Blood group" />
+                </LinearLayout>
+                </LinearLayout>
+                </LinearLayout>
+                <TextView style="@style/Rh.Small" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="11sp" android:text="Vehicle number" android:textColor="@color/text_primary" android:fontFamily="@font/jakarta_800" android:layout_marginTop="14dp" android:layout_marginBottom="6dp" />
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@drawable/rh_plate" android:gravity="center_vertical" android:padding="8dp">
+                    <TextView style="@style/Rh.Strong" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="10sp" android:text="IND" android:textColor="#FFFFFF" android:background="@drawable/rh_ind" android:padding="5dp" android:includeFontPadding="false" />
+                    <EditText android:id="@+id/etVehicle" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:background="@null" android:gravity="center" android:inputType="textCapCharacters" android:maxLength="20" android:hint="MP09 AB 1234" android:fontFamily="@font/jakarta_800" android:textSize="20sp" android:textColor="@color/text_primary" android:textColorHint="#B6BCCB" />
+                </LinearLayout>
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:orientation="vertical">
+                    <TextView style="@style/Rh.Strong" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="13sp" android:text="Emergency contact · used by SOS" android:drawableStart="@drawable/rh_dot_red" android:drawablePadding="6dp"  />
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:background="@drawable/rh_card" android:orientation="vertical" android:paddingHorizontal="16dp" android:paddingBottom="6dp">
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:orientation="vertical" android:paddingHorizontal="0dp" android:paddingVertical="10dp">
+                <TextView style="@style/Rh.Small" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="11sp" android:text="Name"  />
+                <EditText android:id="@+id/etContactName" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@null" android:padding="0dp" android:fontFamily="@font/jakarta_800" android:textSize="15sp" android:textColor="@color/text_primary" android:textColorHint="#B6BCCB" android:inputType="textCapWords" />
+            </LinearLayout>
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:orientation="vertical" android:paddingHorizontal="0dp" android:paddingVertical="10dp">
+                <TextView style="@style/Rh.Small" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="11sp" android:text="Phone"  />
+                <EditText android:id="@+id/etContactPhone" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@null" android:padding="0dp" android:fontFamily="@font/jakarta_800" android:textSize="15sp" android:textColor="@color/text_primary" android:textColorHint="#B6BCCB" android:inputType="phone" />
+            </LinearLayout>
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:orientation="vertical" android:paddingHorizontal="0dp" android:paddingVertical="10dp">
+                <TextView style="@style/Rh.Small" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="11sp" android:text="Relation (optional)"  />
+                <EditText android:id="@+id/etContactRelation" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@null" android:padding="0dp" android:fontFamily="@font/jakarta_800" android:textSize="15sp" android:textColor="@color/text_primary" android:textColorHint="#B6BCCB" android:inputType="textCapWords" />
+            </LinearLayout>
+</LinearLayout>
+                </LinearLayout>
             </LinearLayout>
         </LinearLayout>
-    </ScrollView>
-
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/btnSave"
-        android:layout_width="match_parent"
-        android:layout_height="56dp"
-        android:layout_margin="20dp"
-        android:text="Save changes"
-        android:textAllCaps="false"
-        android:textSize="16sp"
-        app:backgroundTint="@color/accent_blue"
-        app:cornerRadius="16dp" />
+    </androidx.core.widget.NestedScrollView>
+    <android.widget.Button android:id="@+id/btnSave" style="@style/Rh.Button" android:layout_width="match_parent" android:layout_marginHorizontal="18dp" android:layout_marginVertical="10dp" android:text="Save changes" />
 </LinearLayout>

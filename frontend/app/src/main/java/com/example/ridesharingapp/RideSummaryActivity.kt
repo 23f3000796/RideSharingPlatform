@@ -4,16 +4,8 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
 import com.example.ridesharingapp.databinding.ActivityRideSummaryBinding
-import com.google.android.gms.maps.CameraUpdateFactory
-import com.google.android.gms.maps.GoogleMap
-import com.google.android.gms.maps.OnMapReadyCallback
-import com.google.android.gms.maps.SupportMapFragment
-import com.google.android.gms.maps.model.LatLng
-import com.google.android.gms.maps.model.LatLngBounds
-import com.google.android.gms.maps.model.MarkerOptions
-import com.google.android.gms.maps.model.PolylineOptions
 
-class RideSummaryActivity : AppCompatActivity(), OnMapReadyCallback {
+class RideSummaryActivity : BaseActivity() {
 
     private lateinit var binding: ActivityRideSummaryBinding
     private var ride: RideResult? = null
@@ -30,23 +22,21 @@ class RideSummaryActivity : AppCompatActivity(), OnMapReadyCallback {
             intent.getParcelableExtra(SearchRideActivity.EXTRA_RIDE)
         }
 
+        drawUnderStatusBar()
+        binding.topBar.marginBelowStatusBar()
+        binding.ivArt.loadArt(R.drawable.art_published)
         setupUI()
-
-        (supportFragmentManager.findFragmentById(R.id.mapSummary) as? SupportMapFragment)?.getMapAsync(this)
     }
 
     private fun setupUI() {
-        binding.toolbar.setNavigationOnClickListener { finish() }
-
         ride?.let {
-            binding.tvSummaryRoute.text = "${it.date}, ${it.time}" + (it.routeKm?.let { km -> String.format(java.util.Locale.getDefault(), " · %.1f km", km) } ?: "")
-            binding.tvSummaryPickup.text = "From: ${it.pickupAddress}"
-            binding.tvSummaryDrop.text = "To: ${it.dropAddress}"
-            // pricePerSeat is an Int: the old "%.2f" format crashed this screen on every publish.
-            binding.tvSummaryPrice.text = if (it.pricePerSeat == 0) "Free" else "₹${it.pricePerSeat}  (₹${it.pricePerSeat * it.totalSeats} if full)"
-            binding.tvSummarySeats.text = "${it.seatsLeft} seat(s) open · requests appear in My Rides"
+            binding.tvTicketTime.text = it.time
+            binding.tvTicketDate.text = it.date + (it.routeKm?.let { km -> String.format(java.util.Locale.getDefault(), " · %.1f km", km) } ?: "")
+            binding.tvTicketRoute.text = routeText(it.pickupAddress, it.dropAddress)
+            binding.tvTicketSeats.text = it.seatsLeft.toString()
+            binding.tvTicketPlate.text = it.vehicleNumber.ifBlank { "Not added" }
+            binding.tvTicketPrice.text = if (it.pricePerSeat == 0) "Free" else "₹${it.pricePerSeat}"
         }
-        binding.btnDone.text = "View my rides"
 
         binding.btnDone.setOnClickListener {
             startActivity(
@@ -61,36 +51,6 @@ class RideSummaryActivity : AppCompatActivity(), OnMapReadyCallback {
             startActivity(intent)
             finish()
             true
-        }
-    }
-
-    override fun onMapReady(map: GoogleMap) {
-        map.uiSettings.isMapToolbarEnabled = false
-        
-        ride?.let { data ->
-            val pickup = LatLng(data.pickupLat, data.pickupLng)
-            val drop = LatLng(data.dropLat, data.dropLng)
-
-            map.addMarker(MarkerOptions().position(pickup).title("Pickup"))
-            map.addMarker(MarkerOptions().position(drop).title("Drop"))
-
-            val road = Polyline.decode(data.routePolyline).takeIf { it.size >= 2 } ?: listOf(pickup, drop)
-            map.addPolyline(PolylineOptions()
-                .addAll(road)
-                .width(12f)
-                .color(getColor(R.color.accent_blue))
-                .geodesic(true))
-
-            val bounds = LatLngBounds.Builder().apply { road.forEach { include(it) } }.build()
-
-            binding.root.post {
-                try {
-                    val padding = (resources.displayMetrics.density * 100).toInt()
-                    map.animateCamera(CameraUpdateFactory.newLatLngBounds(bounds, padding))
-                } catch (e: Exception) {
-                    map.moveCamera(CameraUpdateFactory.newLatLngZoom(pickup, 14f))
-                }
-            }
         }
     }
 }

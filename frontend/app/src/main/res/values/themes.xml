@@ -1,11 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <style name="Theme.RideSharingApp" parent="Theme.Material3.Light.NoActionBar">
+    <style name="Theme.RideSharingApp" parent="Base.NavBar">
+        <item name="android:fontFamily">@font/jakarta_600</item>
+        <item name="android:scrollbarThumbVertical">@android:color/transparent</item>
+        <item name="android:scrollbarThumbHorizontal">@android:color/transparent</item>
+        <item name="android:windowAnimationStyle">@style/RhScreenAnim</item>
+        <item name="textAppearanceHeadlineLarge">@style/Type.HeadlineLarge</item>
+        <item name="textAppearanceHeadlineMedium">@style/Type.HeadlineMedium</item>
+        <item name="textAppearanceHeadlineSmall">@style/Type.HeadlineSmall</item>
+        <item name="textAppearanceLabelLarge">@style/Type.LabelLarge</item>
+        <item name="textAppearanceLabelMedium">@style/Type.LabelMedium</item>
+        <item name="textAppearanceLabelSmall">@style/Type.LabelSmall</item>
+        <item name="textAppearanceBodyLarge">@style/Type.BodyLarge</item>
+        <item name="textAppearanceBodyMedium">@style/Type.BodyMedium</item>
+        <item name="textAppearanceBodySmall">@style/Type.BodySmall</item>
+        <item name="textAppearanceTitleLarge">@style/Type.TitleLarge</item>
+        <item name="textAppearanceTitleMedium">@style/Type.TitleMedium</item>
+        <item name="textAppearanceTitleSmall">@style/Type.TitleSmall</item>
+        <item name="android:colorBackground">@color/background_light</item>
         <item name="colorPrimary">@color/primary_dark_blue</item>
         <item name="colorSecondary">@color/accent_blue</item>
         <item name="android:statusBarColor">@color/status_bar</item>
-        <item name="android:navigationBarColor">@color/primary_dark_blue</item>
+        <item name="android:windowBackground">@color/background_light</item>
         <!-- Material 3 tints cards/dialogs with surface-container colours (grey-purple by default). Keep them white. -->
         <item name="colorSurface">@color/card_background</item>
         <item name="colorSurfaceContainerLowest">@color/card_background</item>
@@ -13,6 +30,7 @@
         <item name="colorSurfaceContainer">@color/card_background</item>
         <item name="colorSurfaceContainerHigh">@color/card_background</item>
         <item name="colorSurfaceContainerHighest">@color/neutral_bg</item>
+        <item name="alertDialogTheme">@style/RhDialog</item>
         <item name="materialCardViewStyle">@style/AppCard</item>
         <!-- No primary-coloured tint on elevated surfaces (made white cards look grey-blue) -->
         <item name="elevationOverlayEnabled">false</item>
@@ -22,7 +40,89 @@
     <!-- White cards everywhere (no Material 3 elevation tint) -->
     <style name="AppCard" parent="Widget.Material3.CardView.Elevated">
         <item name="cardBackgroundColor">@color/card_background</item>
+        <item name="cardCornerRadius">16dp</item>
         <item name="android:outlineAmbientShadowColor">#33000000</item>
         <item name="android:outlineSpotShadowColor">#33000000</item>
+    </style>
+    <style name="Type.LabelLarge" parent="TextAppearance.Material3.LabelLarge">
+        <item name="android:fontFamily">@font/jakarta_700</item>
+    </style>
+    <style name="Type.LabelMedium" parent="TextAppearance.Material3.LabelMedium">
+        <item name="android:fontFamily">@font/jakarta_700</item>
+    </style>
+    <style name="Type.LabelSmall" parent="TextAppearance.Material3.LabelSmall">
+        <item name="android:fontFamily">@font/jakarta_700</item>
+    </style>
+    <style name="Type.BodyLarge" parent="TextAppearance.Material3.BodyLarge">
+        <item name="android:fontFamily">@font/jakarta_600</item>
+    </style>
+    <style name="Type.BodyMedium" parent="TextAppearance.Material3.BodyMedium">
+        <item name="android:fontFamily">@font/jakarta_600</item>
+    </style>
+    <style name="Type.BodySmall" parent="TextAppearance.Material3.BodySmall">
+        <item name="android:fontFamily">@font/jakarta_600</item>
+    </style>
+    <style name="Type.TitleLarge" parent="TextAppearance.Material3.TitleLarge">
+        <item name="android:fontFamily">@font/jakarta_800</item>
+    </style>
+    <style name="Type.TitleMedium" parent="TextAppearance.Material3.TitleMedium">
+        <item name="android:fontFamily">@font/jakarta_800</item>
+    </style>
+    <style name="Type.TitleSmall" parent="TextAppearance.Material3.TitleSmall">
+        <item name="android:fontFamily">@font/jakarta_800</item>
+    </style>
+
+    <style name="Theme.Raahi.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/splash_system</item>
+        <item name="windowSplashScreenAnimatedIcon">@android:color/transparent</item>
+        <item name="postSplashScreenTheme">@style/Theme.RideSharingApp</item>
+    </style>
+
+    <style name="Base.NavBar" parent="Theme.Material3.Light.NoActionBar">
+        <item name="android:navigationBarColor">@color/primary_dark_blue</item>
+    </style>
+
+    <style name="RhDialog" parent="ThemeOverlay.Material3.Dialog.Alert">
+        <item name="android:scrollbarThumbVertical">@android:color/transparent</item>
+        <item name="android:windowBackground">@drawable/rh_dialog</item>
+        <item name="colorPrimary">@color/accent_blue</item>
+        <item name="android:fontFamily">@font/jakarta</item>
+    </style>
+
+    <style name="RhSheet" parent="ThemeOverlay.Material3.BottomSheetDialog">
+        <item name="android:scrollbarThumbVertical">@android:color/transparent</item>
+        <item name="bottomSheetStyle">@style/RhSheetModal</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="enableEdgeToEdge">true</item>
+        <item name="android:fontFamily">@font/jakarta</item>
+    </style>
+
+    <style name="RhSheetModal" parent="Widget.Material3.BottomSheet.Modal">
+        <item name="paddingBottomSystemWindowInsets">false</item>
+        <item name="backgroundTint">@android:color/transparent</item>
+        <item name="android:background">@android:color/transparent</item>
+    </style>
+    <style name="Type.HeadlineLarge" parent="TextAppearance.Material3.HeadlineLarge">
+        <item name="android:fontFamily">@font/jakarta_800</item>
+        <item name="android:letterSpacing">-0.02</item>
+    </style>
+    <style name="Type.HeadlineMedium" parent="TextAppearance.Material3.HeadlineMedium">
+        <item name="android:fontFamily">@font/jakarta_800</item>
+        <item name="android:letterSpacing">-0.02</item>
+    </style>
+    <style name="Type.HeadlineSmall" parent="TextAppearance.Material3.HeadlineSmall">
+        <item name="android:fontFamily">@font/jakarta_800</item>
+        <item name="android:letterSpacing">-0.02</item>
+    </style>
+
+    <style name="RhScreenAnim" parent="@android:style/Animation.Activity">
+        <item name="android:activityOpenEnterAnimation">@anim/rh_open_enter</item>
+        <item name="android:activityOpenExitAnimation">@anim/rh_open_exit</item>
+        <item name="android:activityCloseEnterAnimation">@anim/rh_close_enter</item>
+        <item name="android:activityCloseExitAnimation">@anim/rh_close_exit</item>
+    </style>
+
+    <style name="RhSheetAnim" parent="">
+        <item name="android:windowExitAnimation">@anim/rh_sheet_exit</item>
     </style>
 </resources>

@@ -3,6 +3,7 @@ package com.example.ridesharingapp
 import android.app.Activity
 import android.app.Application
 import android.os.Bundle
+import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import android.content.Intent
@@ -16,13 +17,16 @@ class RideSharingApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO)
         SessionManager.init(this)
+        LocalPrefs.init(this)
         registerActivityLifecycleCallbacks(BottomInsetPadding)
         appScope.launch {
             AuthEvents.unauthorized.collect {
                 startActivity(
                     Intent(this@RideSharingApplication, LoginActivity::class.java)
-                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK),
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+                        .putExtra(LoginActivity.EXTRA_EXPIRED, true),
                 )
             }
         }
@@ -41,6 +45,7 @@ private object BottomInsetPadding : Application.ActivityLifecycleCallbacks {
             v.setPadding(v.paddingLeft, v.paddingTop, v.paddingRight, bottom)
             insets
         }
+        addPressFeedback(content)
     }
     override fun onActivityStarted(activity: Activity) {}
     override fun onActivityResumed(activity: Activity) {}

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:tools="http://schemas.android.com/tools" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:background="@drawable/rh_card" android:gravity="center_vertical" android:padding="12dp">
+    <TextView android:id="@+id/tvBlock" style="@style/Rh.Strong" android:layout_width="46dp" android:layout_height="46dp" android:background="@drawable/rh_date_tile" android:gravity="center" android:includeFontPadding="false" android:textSize="12sp" />
+    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginHorizontal="10dp" android:orientation="vertical">
+        <TextView android:id="@+id/tvTitle" style="@style/Rh.Strong" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="13sp" />
+        <TextView android:id="@+id/tvSub" style="@style/Rh.Small" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+    </LinearLayout>
+    <TextView android:id="@+id/tvPill" style="@style/Rh.Strong" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="11sp" android:includeFontPadding="false" android:gravity="center" />
+</LinearLayout>

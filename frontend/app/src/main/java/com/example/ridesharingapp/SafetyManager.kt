@@ -1,12 +1,15 @@
 package com.example.ridesharingapp
 
+import android.annotation.SuppressLint
+import android.view.MotionEvent
+import com.example.ridesharingapp.databinding.ItemSosActionBinding
+import com.example.ridesharingapp.databinding.SheetSosBinding
+import com.example.ridesharingapp.databinding.SheetSosResultBinding
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.location.Location
 import android.net.Uri
-import android.widget.Toast
-import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
@@ -28,59 +31,104 @@ import kotlin.coroutines.resume
  *
  * Steps 4 still work if the network or location is unavailable.
  */
+/** Ride facts for the SOS text; vehicle is already "Car, MP09AB1234" (blank parts skipped). */
+data class SosRide(val rideId: String, val driver: String, val vehicle: String, val from: String, val to: String)
+
+fun RideResult.toSos() = SosRide(rideId, driverName, UiKit.vehicleLine(vehicleType, vehicleNumber), pickupAddress, dropAddress)
+fun BookingRequest.toSos() = SosRide(rideId, driverName, vehicleLabel.replace(" · ", ", "), pickupAddress, dropAddress)
+
 object SafetyManager {
 
     private const val EMERGENCY_NUMBER = "112"
 
-    fun triggerEmergencySOS(activity: AppCompatActivity, rideId: String? = null) {
-        val user = RideRepository.currentUser
-        AlertDialog.Builder(activity)
-            .setTitle("🚨 Send emergency SOS?")
-            .setMessage(
-                "Your live location, name and roll number (${user.rollNumber.ifBlank { "—" }}) will be sent to campus security" +
-                    (if (rideId != null) " together with this ride's driver and vehicle details." else ".") +
-                    "\n\nUse only in a real emergency.",
-            )
-            .setPositiveButton("SEND SOS") { _, _ -> send(activity, rideId) }
-            .setNegativeButton("Cancel", null)
-            .setIcon(android.R.drawable.ic_dialog_alert)
-            .show()
+    fun triggerEmergencySOS(activity: AppCompatActivity, ride: SosRide? = null) {
+        val sheet = SheetSosBinding.inflate(activity.layoutInflater)
+        sheet.tvBody.text = "Campus security will get your live location, name, roll number" +
+            (if (ride != null) " and this ride's driver and vehicle" else "") +
+            ". Use only in a real emergency."
+        val dialog = activity.bottomSheet(sheet.root)
+        // The sheet must not take the drag away from the slider
+        dialog.behavior.isDraggable = false
+        sheet.btnCancel.setOnClickListener { dialog.dismiss() }
+        slideToSend(sheet) { dialog.dismiss(); send(activity, ride) }
+        dialog.show()
     }
 
-    private fun send(activity: AppCompatActivity, rideId: String?) {
-        Toast.makeText(activity, "Sending SOS…", Toast.LENGTH_SHORT).show()
-        activity.lifecycleScope.launch {
-            val location = currentLocation(activity)
-            val result = RideSharingRepository.raiseSos(rideId, location?.latitude, location?.longitude)
-            val status = result.fold(
-                onSuccess = { "✅ Campus security has been alerted" + if (location == null) " (location unavailable)." else " with your location." },
-                onFailure = { "⚠️ Could not reach the server: ${it.message}\nCall for help directly below." },
-            )
-            if (!activity.isFinishing && !activity.isDestroyed) showFollowUps(activity, status, location)
+    /** Only a drag of the handle to the far end sends; a tap does nothing, except from a screen reader or keyboard. */
+    @SuppressLint("ClickableViewAccessibility")
+    private fun slideToSend(sheet: SheetSosBinding, onSend: () -> Unit) {
+        var downX = 0f
+        fun end() = (sheet.track.width - sheet.track.paddingLeft - sheet.track.paddingRight - sheet.handle.width).toFloat()
+        sheet.handle.setOnClickListener { onSend() }
+        sheet.handle.setOnTouchListener { handle, event ->
+            when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    downX = event.rawX - handle.translationX
+                    handle.parent.requestDisallowInterceptTouchEvent(true)
+                }
+                MotionEvent.ACTION_MOVE -> handle.translationX = (event.rawX - downX).coerceIn(0f, end())
+                MotionEvent.ACTION_UP ->
+                    if (end() > 0 && handle.translationX >= end() * 0.9f) onSend() else handle.animate().translationX(0f).start()
+                MotionEvent.ACTION_CANCEL -> handle.animate().translationX(0f).start()
+            }
+            true
         }
     }
 
-    private fun showFollowUps(activity: AppCompatActivity, status: String, location: Location?) {
+    private fun send(activity: AppCompatActivity, ride: SosRide?) {
+        activity.message("Sending SOS…", ok = true)
+        activity.lifecycleScope.launch {
+            val location = currentLocation(activity)
+            val result = RideSharingRepository.raiseSos(ride?.rideId, location?.latitude, location?.longitude)
+            val sent = result.isSuccess
+            val title = if (sent) "Security has been alerted" else "Alert not sent"
+            val body = result.fold(
+                onSuccess = {
+                    if (location == null) "Your alert was sent without a location. If you're in danger, call 112 now."
+                    else "Your location was sent"
+                },
+                onFailure = { "We couldn't reach the server. Call for help now." },
+            )
+            if (!activity.isFinishing && !activity.isDestroyed) showFollowUps(activity, sent, title, body, location, ride)
+        }
+    }
+
+    private fun showFollowUps(activity: AppCompatActivity, sent: Boolean, title: String, body: String, location: Location?, ride: SosRide?) {
         val user = RideRepository.currentUser
         val contactPhone = user.emergencyContactPhone?.takeIf { it.isNotBlank() }
         val contactName = user.emergencyContactName?.takeIf { it.isNotBlank() } ?: "emergency contact"
-        val mapsLink = location?.let { "https://maps.google.com/?q=${it.latitude},${it.longitude}" }
-        val message = "SOS! I need help. " + (mapsLink?.let { "My location: $it" } ?: "I couldn't get my location.") +
-            " — ${user.name} (${user.rollNumber})"
+        val link = location?.let { "https://maps.google.com/?q=${it.latitude},${it.longitude}" } ?: "Location not available"
+        val rideBlock = ride?.let {
+            "\n\n🚗 RIDE DETAILS\nDriver: ${it.driver}" +
+                (if (it.vehicle.isNotBlank()) "\nVehicle: ${it.vehicle}" else "") +
+                "\nRoute: ${UiKit.shortPlace(it.from)} to ${UiKit.shortPlace(it.to)}"
+        }.orEmpty()
+        val message = "🚨 EMERGENCY SOS 🚨\n${user.name} (${user.rollNumber}) needs help.\nCALL NOW.\n\n📍 LIVE LOCATION\n$link" + rideBlock +
+            "\n\nIf there is no answer, call 112 immediately.\nSent via JustHopIn at ${UiKit.clock()}"
 
         val options = mutableListOf<Pair<String, () -> Unit>>()
-        options += "📞 Call $EMERGENCY_NUMBER (emergency)" to { dial(activity, EMERGENCY_NUMBER) }
+        options += "Call $EMERGENCY_NUMBER" to { dial(activity, EMERGENCY_NUMBER) }
         if (contactPhone != null) {
-            options += "📞 Call $contactName" to { dial(activity, contactPhone) }
-            options += "💬 Text $contactName my location" to { sms(activity, contactPhone, message) }
+            options += "Call $contactName" to { dial(activity, contactPhone) }
+            options += "Text $contactName my location" to { sms(activity, contactPhone, message) }
         }
-        options += "📤 Share my location…" to { UiKit.shareText(activity, message, "Share SOS") }
+        options += "Share my location" to { UiKit.shareText(activity, message, "Share SOS") }
 
-        AlertDialog.Builder(activity)
-            .setTitle(status)
-            .setItems(options.map { it.first }.toTypedArray()) { _, which -> options[which].second() }
-            .setNegativeButton(if (contactPhone == null) "Close (add a contact in Profile)" else "Close", null)
-            .show()
+        val sheet = SheetSosResultBinding.inflate(activity.layoutInflater)
+        sheet.ivStatus.setImageResource(if (sent) R.drawable.rh_ic_check else R.drawable.rh_ic_bang)
+        sheet.ivStatus.background.mutate().setTint(if (sent) 0xFFE3F6EC.toInt() else activity.getColor(R.color.danger))
+        sheet.tvTitle.text = title
+        sheet.tvBody.text = body
+        options.forEachIndexed { i, (label, action) ->
+            val row = ItemSosActionBinding.inflate(activity.layoutInflater, sheet.rows, true)
+            row.tvLabel.text = label
+            if (i == 0) row.tvLabel.setTextColor(activity.getColor(R.color.danger))
+            row.root.setOnClickListener { action() }
+        }
+        val dialog = activity.bottomSheet(sheet.root)
+        sheet.btnClose.text = if (contactPhone == null) "Close (add a contact in Profile)" else "Close"
+        sheet.btnClose.setOnClickListener { dialog.dismiss() }
+        dialog.show()
     }
 
     private fun dial(activity: AppCompatActivity, number: String) {

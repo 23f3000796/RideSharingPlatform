@@ -34,7 +34,7 @@
                 android:gravity="center"
                 android:textColor="@android:color/white"
                 android:textSize="16sp"
-                android:textStyle="bold"
+                android:fontFamily="@font/jakarta_700"
                 tools:text="IS" />
 
             <LinearLayout
@@ -58,7 +58,7 @@
                         android:maxLines="1"
                         android:textColor="@color/text_primary"
                         android:textSize="16sp"
-                        android:textStyle="bold"
+                        android:fontFamily="@font/jakarta_700"
                         tools:text="Ishita Das" />
 
                     <ImageView
@@ -115,7 +115,7 @@
                     android:layout_height="wrap_content"
                     android:textColor="@color/text_primary"
                     android:textSize="20sp"
-                    android:textStyle="bold"
+                    android:fontFamily="@font/jakarta_800" android:letterSpacing="-0.02"
                     tools:text="₹35" />
 
                 <TextView
@@ -142,8 +142,8 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:textSize="11sp"
-                android:textStyle="bold"
-                tools:text="ON YOUR WAY" />
+                android:fontFamily="@font/jakarta_700"
+                tools:text="ON YOUR WAY" android:includeFontPadding="false" android:gravity="center" android:minHeight="0dp" />
 
             <TextView
                 android:id="@+id/tvMatchInfo"
@@ -243,7 +243,7 @@
                 android:layout_marginStart="6dp"
                 android:textColor="@color/text_primary"
                 android:textSize="13sp"
-                android:textStyle="bold"
+                android:fontFamily="@font/jakarta_700"
                 tools:text="Today · 05:30 PM" />
 
             <TextView
@@ -254,9 +254,9 @@
                 android:layout_weight="1"
                 android:textColor="@color/text_secondary"
                 android:textSize="13sp"
-                tools:text="2 seats left" />
+                tools:text="2 seats left" android:includeFontPadding="false" android:gravity="center" android:minHeight="0dp" />
 
-            <com.google.android.material.button.MaterialButton
+            <android.widget.Button style="@style/Rh.Button"
                 android:id="@+id/btnBook"
                 android:layout_width="wrap_content"
                 android:layout_height="40dp"
@@ -268,8 +268,8 @@
                 android:text="View"
                 android:textAllCaps="false"
                 android:textSize="13sp"
-                app:backgroundTint="@color/accent_blue"
-                app:cornerRadius="12dp" />
+                android:background="@drawable/bg_button_small"
+                android:textColor="@color/text_on_dark" android:includeFontPadding="false" android:gravity="center" android:minHeight="0dp" />
         </LinearLayout>
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

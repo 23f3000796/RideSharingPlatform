@@ -1,21 +1,23 @@
 package com.example.ridesharingapp
 
+import android.widget.ArrayAdapter
+import android.widget.Spinner
 import android.os.Bundle
-import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.example.ridesharingapp.databinding.ActivityEditProfileBinding
 import com.example.ridesharingapp.network.dto.EmergencyContactDto
 import com.example.ridesharingapp.network.dto.UpdateProfileRequestDto
-import com.google.android.material.chip.Chip
 import kotlinx.coroutines.launch
 import java.util.Locale
 
 /** Edit department/course/year, gender, blood group, vehicle and emergency contact. */
-class EditProfileActivity : AppCompatActivity() {
+class EditProfileActivity : BaseActivity() {
 
     private lateinit var binding: ActivityEditProfileBinding
     private val bloodGroups = listOf("A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-")
+    private val years = (1..6).map { it.toString() }
+    private val genders = listOf("Male", "Female", "Other")
     private val phoneRegex = Regex("^\\+?[0-9 ()-]{7,20}$")
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -23,15 +25,14 @@ class EditProfileActivity : AppCompatActivity() {
         binding = ActivityEditProfileBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        bloodGroups.forEach { g ->
-            binding.groupBlood.addView(
-                Chip(this, null, com.google.android.material.R.attr.chipStyle).apply {
-                    text = g
-                    isCheckable = true
-                    id = android.view.View.generateViewId()
-                    tag = g
-                },
-            )
+        drawUnderStatusBar()
+        scrimOnScroll(binding.page)
+        binding.topBar.marginBelowStatusBar()
+        binding.ivArt.loadArt(R.drawable.art_profile)
+        showAvatar()
+        binding.btnAvatar.setOnClickListener { avatarSheet(::showAvatar) }
+        listOf(binding.spYear to years, binding.spGender to genders, binding.spBlood to bloodGroups).forEach { (spinner, values) ->
+            spinner.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, listOf("—") + values)
         }
 
         binding.btnBack.setOnClickListener { finish() }
@@ -39,23 +40,21 @@ class EditProfileActivity : AppCompatActivity() {
         prefill(RideRepository.currentUser)
     }
 
+    private fun showAvatar() = binding.ivAvatar.loadArt(LocalPrefs.avatarBig[LocalPrefs.avatar], UiKit.dp(this, 260))
+
+    /** Position 0 is "not set". */
+    private fun picked(spinner: Spinner) = (spinner.selectedItem as String).takeIf { spinner.selectedItemPosition > 0 }
+
     private fun prefill(u: UserProfile) {
         binding.etName.setText(u.name)
         binding.etDepartment.setText(u.department.orEmpty())
         binding.etCourse.setText(u.course.orEmpty())
-        binding.etYear.setText(u.year?.toString().orEmpty())
+        binding.spYear.setSelection(years.indexOf(u.year?.toString()) + 1)
         binding.etVehicle.setText(u.vehicleNumber.orEmpty())
         binding.etContactName.setText(u.emergencyContactName.orEmpty())
         binding.etContactPhone.setText(u.emergencyContactPhone.orEmpty())
-        when (u.gender.lowercase(Locale.US)) {
-            "male" -> binding.chipMale.isChecked = true
-            "female" -> binding.chipFemale.isChecked = true
-            "other" -> binding.chipOther.isChecked = true
-        }
-        for (i in 0 until binding.groupBlood.childCount) {
-            val chip = binding.groupBlood.getChildAt(i) as Chip
-            chip.isChecked = chip.tag == u.bloodGroup
-        }
+        binding.spGender.setSelection(genders.indexOfFirst { it.equals(u.gender, true) } + 1)
+        binding.spBlood.setSelection(bloodGroups.indexOf(u.bloodGroup) + 1)
     }
 
     private fun save() {
@@ -64,34 +63,21 @@ class EditProfileActivity : AppCompatActivity() {
             binding.etName.error = "Enter your name"
             return
         }
-        val yearText = binding.etYear.text?.toString()?.trim().orEmpty()
-        val year = yearText.toIntOrNull()
-        if (yearText.isNotEmpty() && (year == null || year !in 1..6)) {
-            binding.etYear.error = "1–6"
-            return
-        }
+        val year = picked(binding.spYear)?.toInt()
         val contactName = binding.etContactName.text?.toString()?.trim().orEmpty()
         val contactPhone = binding.etContactPhone.text?.toString()?.trim().orEmpty()
         val relation = binding.etContactRelation.text?.toString()?.trim().orEmpty()
         if (contactPhone.isNotEmpty() && !phoneRegex.matches(contactPhone)) {
-            binding.tilPhone.error = "Enter a valid phone number"
+            binding.etContactPhone.error = "Enter a valid phone number"
             return
         }
-        binding.tilPhone.error = null
         if (contactPhone.isNotEmpty() && contactName.isEmpty()) {
             binding.etContactName.error = "Who is this?"
             return
         }
 
-        val gender = when (binding.groupGender.checkedChipId) {
-            binding.chipMale.id -> "Male"
-            binding.chipFemale.id -> "Female"
-            binding.chipOther.id -> "Other"
-            else -> null
-        }
-        val blood = (0 until binding.groupBlood.childCount)
-            .map { binding.groupBlood.getChildAt(it) as Chip }
-            .firstOrNull { it.isChecked }?.tag as? String
+        val gender = picked(binding.spGender)
+        val blood = picked(binding.spBlood)
 
         val body = UpdateProfileRequestDto(
             name = name,
@@ -116,10 +102,10 @@ class EditProfileActivity : AppCompatActivity() {
             binding.btnSave.text = "Save changes"
             result.fold(
                 onSuccess = {
-                    Toast.makeText(this@EditProfileActivity, "Profile updated", Toast.LENGTH_SHORT).show()
+                    message("Profile updated", ok = true)
                     finish()
                 },
-                onFailure = { e -> Toast.makeText(this@EditProfileActivity, e.message ?: "Could not save", Toast.LENGTH_LONG).show() },
+                onFailure = { e -> message(e.message ?: "Could not save") },
             )
         }
     }

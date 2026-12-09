@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:tools="http://schemas.android.com/tools" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@drawable/rh_ticket" android:orientation="vertical" android:paddingBottom="12dp" android:clipToOutline="true">
+    <FrameLayout android:id="@+id/artBox" android:layout_width="match_parent" android:layout_height="150dp" android:background="@drawable/rh_hero_art">
+        <ImageView android:id="@+id/ivArt" android:layout_width="190dp" android:layout_height="120dp" android:layout_gravity="bottom|end" android:layout_marginEnd="12dp" android:scaleType="fitEnd" android:importantForAccessibility="no" />
+        <TextView android:id="@+id/tvPill" style="@style/Rh.Strong" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_margin="10dp" android:textSize="11sp" android:includeFontPadding="false" android:gravity="center" />
+    </FrameLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingHorizontal="18dp" android:paddingTop="4dp">
+        <TextView android:id="@+id/tvAvatarBig" style="@style/Rh.Title" android:layout_width="92dp" android:layout_height="92dp" android:layout_gravity="center_horizontal" android:layout_marginBottom="8dp" android:gravity="center" android:includeFontPadding="false" android:textColor="#FFFFFF" android:textSize="20sp" android:visibility="gone" />
+        <TextView android:id="@+id/tvLead" style="@style/Rh.Strong" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#5EE6A8" android:textSize="12sp" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
+            <TextView android:id="@+id/tvTime" style="@style/Rh.Title" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:textColor="#FFFFFF" />
+            <TextView android:id="@+id/tvDate" style="@style/Rh.Small" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#A9B4D6" />
+        </LinearLayout>
+        <TextView android:id="@+id/tvRoute" style="@style/Rh.Strong" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#FFFFFF" />
+        <View android:layout_width="match_parent" android:layout_height="2dp" android:layout_marginVertical="12dp" android:background="@drawable/rh_dash_light" android:layerType="software" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
+            <TextView android:id="@+id/tvAvatar" style="@style/Rh.Strong" android:layout_width="38dp" android:layout_height="38dp" android:layout_marginEnd="10dp" android:gravity="center" android:includeFontPadding="false" android:textColor="#FFFFFF" android:textSize="13sp" />
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+                <TextView android:id="@+id/tvName" style="@style/Rh.Strong" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#FFFFFF" />
+                <TextView android:id="@+id/tvMeta" style="@style/Rh.Small" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#A9B4D6" />
+            </LinearLayout>
+            <TextView android:id="@+id/tvCode" style="@style/Rh.Small" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#A9B4D6" android:visibility="gone" />
+        </LinearLayout>
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14dp" android:layout_marginHorizontal="12dp">
+        <android.widget.Button android:id="@+id/btnSecondary" style="@style/Rh.Button" android:layout_width="0dp" android:layout_weight="1" android:layout_height="46dp" android:textSize="13sp" android:elevation="0dp" android:background="@drawable/rh_btn_dim" />
+        <android.widget.Button android:id="@+id/btnPrimary" style="@style/Rh.Button" android:layout_width="0dp" android:layout_weight="1" android:layout_height="46dp" android:textSize="13sp" android:elevation="0dp" android:layout_marginStart="8dp" />
+    </LinearLayout>
+</LinearLayout>

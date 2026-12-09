@@ -1,120 +1,53 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@color/background_light"
-    android:orientation="vertical"
-    tools:context=".LeaderboardActivity">
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="@drawable/bg_header_curve"
-        android:orientation="vertical"
-        android:paddingStart="20dp"
-        android:paddingTop="40dp"
-        android:paddingEnd="20dp"
-        android:paddingBottom="24dp">
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center_vertical">
-
-            <ImageView
-                android:id="@+id/btnBack"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:background="@drawable/bg_icon_circle_white"
-                android:contentDescription="Back"
-                android:padding="10dp"
-                android:src="@drawable/ic_back_arrow"
-                app:tint="@color/text_primary" />
-
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="16dp"
-                android:layout_weight="1"
-                android:orientation="vertical">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Campus Leaderboard"
-                    android:textColor="@android:color/white"
-                    android:textSize="22sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/tvMyRank"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:textColor="@color/header_text_muted"
-                    android:textSize="13sp"
-                    tools:text="You're #4 with 120 points" />
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:tools="http://schemas.android.com/tools" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/background_light">
+    <ImageView android:id="@+id/ivArt" android:layout_width="match_parent" android:layout_height="520dp" android:scaleType="centerCrop" android:importantForAccessibility="no" />
+    <androidx.core.widget.NestedScrollView android:id="@+id/page" android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+            <LinearLayout android:id="@+id/topBar" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14dp" android:orientation="vertical" android:paddingHorizontal="18dp">
+                <TextView style="@style/Rh.Title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="27sp" android:text="Campus ranks" android:textColor="#FFFFFF" />
+                <TextView style="@style/Rh.Body" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="13sp" android:text="Top riders on campus" android:textColor="#E6EAF8" />
+            </LinearLayout>
+            <LinearLayout android:id="@+id/layoutPodium" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="40dp" android:paddingHorizontal="14dp" android:gravity="bottom" android:visibility="invisible">
+                <LinearLayout android:id="@+id/podium2" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginHorizontal="4dp" android:orientation="vertical" android:gravity="center_horizontal">
+                
+                <TextView android:id="@+id/av2" style="@style/Rh.Title" android:layout_width="60dp" android:textSize="18sp" android:layout_height="60dp" android:gravity="center" android:includeFontPadding="false" android:textColor="#FFFFFF" />
+                <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginVertical="6dp" android:background="@drawable/rh_chip_dark" android:orientation="vertical" android:gravity="center_horizontal" android:paddingHorizontal="10dp" android:paddingVertical="4dp">
+                    <TextView android:id="@+id/name2" android:textColor="#FFFFFF" style="@style/Rh.Strong" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="12sp" android:maxLines="1" android:ellipsize="end" />
+                    <TextView android:id="@+id/points2" android:textColor="#FFFFFF" style="@style/Rh.Small" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="10sp"  />
+                </LinearLayout>
+                <TextView style="@style/Rh.Title" android:layout_width="match_parent" android:layout_height="80dp" android:background="@drawable/rh_podium" android:gravity="center" android:text="2" android:textColor="@color/primary_dark_blue" />
+            </LinearLayout><LinearLayout android:id="@+id/podium1" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginHorizontal="4dp" android:orientation="vertical" android:gravity="center_horizontal">
+                <ImageView android:layout_width="34dp" android:layout_height="26dp" android:src="@drawable/rh_ic_crown" android:importantForAccessibility="no" />
+                <TextView android:id="@+id/av1" style="@style/Rh.Title" android:layout_width="60dp" android:textSize="18sp" android:layout_height="60dp" android:gravity="center" android:includeFontPadding="false" android:textColor="#FFFFFF" />
+                <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginVertical="6dp" android:background="@drawable/rh_chip_dark" android:orientation="vertical" android:gravity="center_horizontal" android:paddingHorizontal="10dp" android:paddingVertical="4dp">
+                    <TextView android:id="@+id/name1" android:textColor="#FFFFFF" style="@style/Rh.Strong" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="12sp" android:maxLines="1" android:ellipsize="end" />
+                    <TextView android:id="@+id/points1" android:textColor="#FFFFFF" style="@style/Rh.Small" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="10sp"  />
+                </LinearLayout>
+                <TextView style="@style/Rh.Title" android:layout_width="match_parent" android:layout_height="110dp" android:background="@drawable/rh_podium" android:gravity="center" android:text="1" android:textColor="@color/primary_dark_blue" />
+            </LinearLayout><LinearLayout android:id="@+id/podium3" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginHorizontal="4dp" android:orientation="vertical" android:gravity="center_horizontal">
+                
+                <TextView android:id="@+id/av3" style="@style/Rh.Title" android:layout_width="60dp" android:textSize="18sp" android:layout_height="60dp" android:gravity="center" android:includeFontPadding="false" android:textColor="#FFFFFF" />
+                <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginVertical="6dp" android:background="@drawable/rh_chip_dark" android:orientation="vertical" android:gravity="center_horizontal" android:paddingHorizontal="10dp" android:paddingVertical="4dp">
+                    <TextView android:id="@+id/name3" android:textColor="#FFFFFF" style="@style/Rh.Strong" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="12sp" android:maxLines="1" android:ellipsize="end" />
+                    <TextView android:id="@+id/points3" android:textColor="#FFFFFF" style="@style/Rh.Small" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="10sp"  />
+                </LinearLayout>
+                <TextView style="@style/Rh.Title" android:layout_width="match_parent" android:layout_height="60dp" android:background="@drawable/rh_podium" android:gravity="center" android:text="3" android:textColor="@color/primary_dark_blue" />
+            </LinearLayout>
+            </LinearLayout>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@drawable/rh_sheet_grey" android:orientation="vertical" android:paddingHorizontal="14dp" android:paddingTop="16dp" android:paddingBottom="96dp">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@drawable/rh_ticket" android:gravity="center_vertical" android:padding="14dp">
+                    <TextView android:id="@+id/tvMyNumber" style="@style/Rh.Title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="22sp" android:textColor="#FFFFFF" />
+                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginHorizontal="12dp" android:orientation="vertical">
+                        <TextView android:id="@+id/tvMyRank" style="@style/Rh.Strong" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="13sp" android:textColor="#FFFFFF" />
+                        <TextView android:id="@+id/tvMyNext" style="@style/Rh.Small" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="11sp" android:textColor="#5EE6A8" />
+                    </LinearLayout>
+                    <TextView android:id="@+id/btnEarn" style="@style/Rh.Strong" android:layout_width="wrap_content" android:layout_height="wrap_content" android:background="@drawable/rh_btn_dim" android:padding="10dp" android:includeFontPadding="false" android:text="Earn more" android:textColor="#FFFFFF" android:textSize="11sp" />
+                </LinearLayout>
+                <TextView android:id="@+id/tvEarn" style="@style/Rh.Body" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="12sp" android:text="Earn points by completing shared rides (drivers +30, +20 per passenger; passengers +15) and by rating trips (+5)." android:layout_marginTop="10dp" android:visibility="gone" />
+                <ProgressBar android:id="@+id/progress" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="3dp" android:layout_marginTop="8dp" android:indeterminate="true" />
+                <LinearLayout android:id="@+id/list" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:background="@drawable/rh_card" android:paddingHorizontal="6dp" android:divider="@drawable/rh_divider" android:showDividers="middle" android:orientation="vertical" />
             </LinearLayout>
         </LinearLayout>
-
-        <!-- Podium -->
-        <LinearLayout
-            android:id="@+id/layoutPodium"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:gravity="bottom"
-            android:visibility="gone"
-            tools:visibility="visible">
-
-            <include
-                android:id="@+id/podium2"
-                layout="@layout/item_podium"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1" />
-
-            <include
-                android:id="@+id/podium1"
-                layout="@layout/item_podium"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1" />
-
-            <include
-                android:id="@+id/podium3"
-                layout="@layout/item_podium"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1" />
-        </LinearLayout>
-    </LinearLayout>
-
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="20dp"
-        android:layout_marginTop="14dp"
-        android:text="Earn points by completing shared rides (drivers +30, +20 per passenger; passengers +15) and by rating trips (+5)."
-        android:textColor="@color/text_secondary"
-        android:layout_marginEnd="20dp"
-        android:textSize="12sp" />
-
-    <ProgressBar
-        android:id="@+id/progress"
-        style="?android:attr/progressBarStyleHorizontal"
-        android:layout_width="match_parent"
-        android:layout_height="3dp"
-        android:layout_marginTop="8dp"
-        android:indeterminate="true" />
-
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/rvLeaderboard"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:clipToPadding="false"
-        android:padding="16dp"
-        tools:listitem="@layout/item_leaderboard" />
-</LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+    <include android:id="@+id/nav" layout="@layout/view_nav" />
+</FrameLayout>

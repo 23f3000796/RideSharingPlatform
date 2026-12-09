@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:tools="http://schemas.android.com/tools" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@drawable/rh_card" android:elevation="8dp" android:outlineSpotShadowColor="#33405080" android:padding="14dp" android:gravity="center_vertical">
+    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+        <TextView style="@style/Rh.Small" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Check before you get in"  />
+        <TextView style="@style/Rh.Strong" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:drawableStart="@drawable/rh_ind_strip" android:background="@drawable/rh_plate" android:gravity="center" android:letterSpacing="0.08" android:paddingVertical="4dp" android:paddingStart="3dp" android:paddingEnd="3dp" android:text="MP09 AB 1234" android:textSize="15sp" android:includeFontPadding="false" android:minHeight="0dp" />
+    </LinearLayout>
+    <TextView android:layout_width="54dp" android:layout_height="54dp" android:layout_marginStart="12dp" android:background="@drawable/rh_circle_red" android:gravity="center" android:text="SOS" android:textColor="#FFFFFF" android:textSize="13sp" android:fontFamily="@font/jakarta_700" android:includeFontPadding="false" android:minHeight="0dp" />
+</LinearLayout>

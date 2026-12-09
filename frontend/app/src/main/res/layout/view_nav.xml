@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:tools="http://schemas.android.com/tools" android:layout_width="match_parent" android:layout_height="58dp" android:layout_gravity="bottom" android:layout_marginHorizontal="22dp" android:layout_marginBottom="10dp" android:background="@drawable/rh_nav">
+    <View android:id="@+id/navPill" android:layout_width="48dp" android:layout_height="44dp" android:layout_gravity="center_vertical" android:background="@drawable/rh_nav_on" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center_vertical" android:paddingHorizontal="7dp">
+        <LinearLayout android:id="@+id/navHome" android:layout_width="0dp" android:layout_height="44dp" android:layout_weight="1" android:gravity="center" android:contentDescription="Home">
+            <ImageView android:layout_width="19dp" android:layout_height="19dp" android:src="@drawable/rh_ic_home" android:importantForAccessibility="no" />
+            <TextView style="@style/Rh.Strong" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:includeFontPadding="false" android:text="Home" android:textSize="13sp" android:visibility="gone" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/navRides" android:layout_width="0dp" android:layout_height="44dp" android:layout_weight="1" android:gravity="center" android:contentDescription="My rides">
+            <ImageView android:layout_width="19dp" android:layout_height="19dp" android:src="@drawable/rh_ic_ticket" android:importantForAccessibility="no" />
+            <TextView style="@style/Rh.Strong" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:includeFontPadding="false" android:text="Rides" android:textSize="13sp" android:visibility="gone" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/navRanks" android:layout_width="0dp" android:layout_height="44dp" android:layout_weight="1" android:gravity="center" android:contentDescription="Leaderboard">
+            <ImageView android:layout_width="19dp" android:layout_height="19dp" android:src="@drawable/rh_ic_trophy" android:importantForAccessibility="no" />
+            <TextView style="@style/Rh.Strong" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:includeFontPadding="false" android:text="Ranks" android:textSize="13sp" android:visibility="gone" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/navProfile" android:layout_width="0dp" android:layout_height="44dp" android:layout_weight="1" android:gravity="center" android:contentDescription="Profile">
+            <ImageView android:layout_width="19dp" android:layout_height="19dp" android:src="@drawable/rh_ic_user" android:importantForAccessibility="no" />
+            <TextView style="@style/Rh.Strong" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:includeFontPadding="false" android:text="Profile" android:textSize="13sp" android:visibility="gone" />
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>
