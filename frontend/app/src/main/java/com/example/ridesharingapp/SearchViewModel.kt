@@ -34,8 +34,10 @@ class SearchViewModel : ViewModel() {
     private val _state = MutableStateFlow(SearchState())
     val state: StateFlow<SearchState> = _state.asStateFlow()
 
-    private var currentFilter = "All"
-    private var currentGenderFilter = "Any"
+    var vehicleFilter = "All"
+        private set
+    var genderFilter = "Any"
+        private set
     var sort: SearchSort = SearchSort.BEST
         private set
 
@@ -88,12 +90,12 @@ class SearchViewModel : ViewModel() {
     }
 
     fun updateFilter(vehicleType: String) {
-        currentFilter = vehicleType
+        vehicleFilter = vehicleType
         applyFilters()
     }
 
     fun updateGenderFilter(gender: String) {
-        currentGenderFilter = gender
+        genderFilter = gender
         applyFilters()
     }
 
@@ -111,11 +113,11 @@ class SearchViewModel : ViewModel() {
     private fun applyFilters() {
         var filtered = lastApiResults
 
-        if (currentFilter != "All") {
-            filtered = filtered.filter { it.vehicleType.equals(currentFilter, ignoreCase = true) }
+        if (vehicleFilter != "All") {
+            filtered = filtered.filter { it.vehicleType.equals(vehicleFilter, ignoreCase = true) }
         }
-        if (currentGenderFilter != "Any") {
-            filtered = filtered.filter { it.driverGender.equals(currentGenderFilter, ignoreCase = true) }
+        if (genderFilter != "Any") {
+            filtered = filtered.filter { it.driverGender.equals(genderFilter, ignoreCase = true) }
         }
 
         // The server already ranks by best match; re-sort locally so switching sort is instant.

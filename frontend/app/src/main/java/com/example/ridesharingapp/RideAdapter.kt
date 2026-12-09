@@ -85,11 +85,11 @@ class RideAdapter(
                 ctx.getColor(if (ride.seatsLeft <= 1) R.color.warning else R.color.text_secondary),
             )
 
-            binding.btnBook.text = when {
-                isMine -> "Manage"
-                ride.myBookingStatus == "Pending" -> "Requested"
-                ride.myBookingStatus == "Accepted" -> "Booked ✓"
-                else -> if (showMatch) "View" else "Details"
+            when {
+                isMine -> binding.btnBook.text = "Manage"
+                ride.myBookingStatus == "Pending" -> binding.btnBook.text = "Requested"
+                ride.myBookingStatus == "Accepted" -> binding.btnBook.setTextWithIcon("Booked", R.drawable.rh_ic_check)
+                else -> binding.btnBook.text = if (showMatch) "View" else "Details"
             }
             binding.btnBook.setOnClickListener { onBookClick(ride) }
             binding.root.setOnClickListener { onBookClick(ride) }

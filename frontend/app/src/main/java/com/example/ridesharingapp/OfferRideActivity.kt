@@ -1,19 +1,25 @@
 package com.example.ridesharingapp
 
+import android.graphics.BitmapFactory
+import android.graphics.drawable.BitmapDrawable
+import android.view.Gravity
+import android.view.View
+import android.widget.LinearLayout
+import androidx.activity.addCallback
+import androidx.core.content.ContextCompat
+import androidx.core.content.res.ResourcesCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import com.example.ridesharingapp.databinding.SheetPriceBinding
 import android.app.DatePickerDialog
 import android.app.TimePickerDialog
 import android.content.Intent
-import android.graphics.Color
 import android.location.Location
 import android.os.Bundle
-import android.text.InputType
-import android.widget.EditText
 import android.widget.TextView
-import android.widget.Toast
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
-import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -27,7 +33,7 @@ import java.util.Locale
 import kotlin.math.max
 import kotlin.math.roundToInt
 
-class OfferRideActivity : AppCompatActivity() {
+class OfferRideActivity : BaseActivity() {
 
     companion object {
         private val VEHICLES = listOf("Scooter", "Bike", "Auto", "Hatchback", "Sedan", "SUV", "CUV")
@@ -54,6 +60,7 @@ class OfferRideActivity : AppCompatActivity() {
         private const val BASE_FARE = 10.0
         private const val MIN_FARE = 10
         private const val MIN_LEAD_MINUTES = 10
+        private const val MAX_PRICE = 2000
     }
 
     private lateinit var binding: ActivityOfferRideBinding
@@ -79,8 +86,9 @@ class OfferRideActivity : AppCompatActivity() {
     private var customPrice: Int? = null
     private val price get() = customPrice ?: suggestedPrice
 
-    private lateinit var seatChips: List<TextView>
-    private lateinit var vehicleChips: List<TextView>
+    private var step = 0
+    private var tripCost = 0.0
+    private lateinit var vehicleCards: List<TextView>
 
     private lateinit var pickupMapLauncher: ActivityResultLauncher<Intent>
     private lateinit var dropMapLauncher: ActivityResultLauncher<Intent>
@@ -90,33 +98,154 @@ class OfferRideActivity : AppCompatActivity() {
         binding = ActivityOfferRideBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
+        drawUnderStatusBar()
+        binding.topBar.marginBelowStatusBar()
         setupMapLaunchers()
         setupUI()
         observeViewModel()
-        selectSeatChip(0)
         binding.etVehicleNumber.setText(RideRepository.currentUser.vehicleNumber.orEmpty())
+        onBackPressedDispatcher.addCallback(this) { if (step > 0) showStep(step - 1) else finish() }
+
+        intent.getStringExtra(SearchRideActivity.EXTRA_FROM_NAME)?.let { name ->
+            pickupLat = intent.getDoubleExtra(SearchRideActivity.EXTRA_FROM_LAT, 0.0)
+            pickupLng = intent.getDoubleExtra(SearchRideActivity.EXTRA_FROM_LNG, 0.0)
+            pickupAddress = name
+            binding.tvPickup.text = name
+            binding.tvPickup.setTextColor(getColor(R.color.text_primary))
+        }
+        // Destination picked on the home or search screen
+        intent.getStringExtra(SearchRideActivity.EXTRA_TO_NAME)?.let { name ->
+            dropLat = intent.getDoubleExtra(SearchRideActivity.EXTRA_TO_LAT, 0.0)
+            dropLng = intent.getDoubleExtra(SearchRideActivity.EXTRA_TO_LNG, 0.0)
+            dropAddress = name
+            binding.tvDrop.text = name
+            binding.tvDrop.setTextColor(getColor(R.color.text_primary))
+        }
     }
 
     private fun setupUI() {
-        seatChips = listOf(binding.chipSeat1, binding.chipSeat2, binding.chipSeat3, binding.chipSeat4, binding.chipSeat5, binding.chipSeat6)
-        vehicleChips = listOf(binding.chipScooter, binding.chipBike, binding.chipAuto, binding.chipHatchback, binding.chipSedan, binding.chipSuv, binding.chipCuv)
-
-        binding.btnBack.setOnClickListener { finish() }
+        vehicleCards = VEHICLES.mapIndexed { i, name -> vehicleCard(name).also { binding.layoutVehicles.addView(it); it.setOnClickListener { chooseVehicle(i) } } }
+        addPressFeedback(binding.layoutVehicles)
+        binding.btnBack.setOnClickListener { onBackPressedDispatcher.onBackPressed() }
         setupLocationPickers()
         binding.layoutDate.setOnClickListener { showDatePicker() }
         binding.layoutTime.setOnClickListener { showTimePicker() }
-        seatChips.forEachIndexed { index, chip -> chip.setOnClickListener { selectSeatChip(index) } }
-        vehicleChips.forEachIndexed { index, chip ->
-            chip.setOnClickListener {
-                selectedVehicle = VEHICLES[index]
-                highlight(vehicleChips, index)
-                applySeatCapacity()
-                recalcFare()
-            }
+        binding.btnChangePlate.setOnClickListener {
+            binding.etVehicleNumber.requestFocus()
+            binding.etVehicleNumber.setSelection(binding.etVehicleNumber.length())
+            WindowCompat.getInsetsController(window, binding.etVehicleNumber).show(WindowInsetsCompat.Type.ime())
         }
         binding.cardPrice.setOnClickListener { editPrice() }
-        binding.btnPublish.setOnClickListener { publish() }
+        binding.btnPriceDown.setOnClickListener { customPrice = (price - 1).coerceAtLeast(0); renderPrice() }
+        binding.btnPriceUp.setOnClickListener { customPrice = (price + 1).coerceAtMost(MAX_PRICE); renderPrice() }
+        binding.btnNext.setOnClickListener {
+            val problem = when (step) {
+                0 -> tripProblem()
+                1 -> if (selectedVehicle.isEmpty()) getString(R.string.validate_vehicle) else null
+                else -> null
+            }
+            when {
+                problem != null -> message(problem)
+                step < 3 -> showStep(step + 1)
+                else -> publish()
+            }
+        }
+        showStep(0)
     }
+
+    private fun vehicleCard(name: String) = TextView(this).apply {
+        text = name
+        gravity = Gravity.CENTER
+        includeFontPadding = false
+        typeface = ResourcesCompat.getFont(context, R.font.jakarta_800)
+        textSize = 11f
+        setTextColor(getColor(R.color.text_primary))
+        setBackgroundResource(R.drawable.rh_thumb)
+        val pad = UiKit.dp(context, 8)
+        setPadding(pad, pad, pad, pad)
+        layoutParams = LinearLayout.LayoutParams(UiKit.dp(context, 76), UiKit.dp(context, 76)).apply { marginEnd = pad }
+        val w = UiKit.dp(context, 60)
+        val h = UiKit.dp(context, 42)
+        val icon = BitmapFactory.decodeResource(resources, vehicleArt(name), BitmapFactory.Options().apply { inSampleSize = 4 })
+        val scale = minOf(w.toFloat() / icon.width, h.toFloat() / icon.height)
+        val drawable = BitmapDrawable(resources, icon)
+        drawable.setBounds(0, 0, (icon.width * scale).toInt(), (icon.height * scale).toInt())
+        setCompoundDrawables(null, drawable, null, null)
+    }
+
+    private fun vehicleArt(name: String) = when (name) {
+        "Scooter" -> R.drawable.art_v_scooter
+        "Bike" -> R.drawable.art_v_bike
+        "Auto" -> R.drawable.art_v_auto
+        "Hatchback" -> R.drawable.art_v_hatchback
+        "Sedan" -> R.drawable.art_v_sedan
+        "CUV" -> R.drawable.art_v_cuv
+        else -> R.drawable.art_v_suv
+    }
+
+    private fun chooseVehicle(index: Int) {
+        selectedVehicle = VEHICLES[index]
+        selectedSeats = selectedSeats.coerceAtMost(seatCapacity(selectedVehicle))
+        renderVehicle()
+        recalcFare()
+    }
+
+    private fun renderVehicle() {
+        vehicleCards.forEachIndexed { i, card ->
+            card.isSelected = VEHICLES[i] == selectedVehicle
+            card.setBackgroundResource(if (card.isSelected) R.drawable.rh_thumb_on else R.drawable.rh_thumb)
+        }
+        val res = vehicleArt(selectedVehicle)
+        // Nothing chosen yet: a faint car holds the space
+        binding.ivVehicle.alpha = if (selectedVehicle.isEmpty()) 0.2f else 1f
+        binding.ivVehicle.loadArt(res)
+        binding.ivSeatVehicle.loadArt(res)
+    }
+
+    private fun showStep(next: Int) {
+        step = next
+        val pages = listOf(binding.pageTrip, binding.pageVehicle, binding.pageSeats, binding.pagePrice)
+        pages.forEachIndexed { i, page -> UiKit.setVisible(page, i == next) }
+        pages[next].apply {
+            alpha = 0f
+            translationY = UiKit.dp(context, 12).toFloat()
+            animate().alpha(1f).translationY(0f).setDuration(250).start()
+        }
+        // The three designed steps; choosing the trip comes before them
+        binding.layoutProgress.visibility = if (next == 0) View.INVISIBLE else View.VISIBLE
+        binding.tvStep.text = if (next == 0) "" else "$next of 3"
+        listOf(binding.bar1, binding.bar2, binding.bar3).forEachIndexed { i, bar ->
+            bar.setBackgroundResource(if (i < next) R.drawable.rh_step_on else R.drawable.rh_step_off)
+        }
+        if (next == 1) renderVehicle()
+        if (next == 2) renderSeats()
+        if (next == 3) renderTicket()
+        renderButton()
+    }
+
+    private fun renderButton() {
+        val busy = viewModel.isPublishing.value
+        binding.btnNext.isEnabled = !busy
+        when {
+            busy -> binding.btnNext.text = "Publishing…"
+            step == 0 -> binding.btnNext.text = "Next: vehicle"
+            step == 1 -> binding.btnNext.text = "Next: seats"
+            step == 2 -> binding.btnNext.text = "Next: price"
+            else -> binding.btnNext.text = "Publish ride"
+        }
+    }
+
+    private fun renderTicket() {
+        binding.tvTicketTime.text = binding.tvTime.text
+        binding.tvTicketDate.text = binding.tvDate.text
+        binding.tvTicketRoute.text = routeText(pickupAddress, dropAddress)
+        binding.tvTicketVehicle.text = selectedVehicle
+        binding.tvTicketPlate.text = vehicleNumber().ifBlank { "Not added" }
+        binding.tvTicketSeats.text = selectedSeats.toString()
+        renderPrice()
+    }
+
+    private fun vehicleNumber() = binding.etVehicleNumber.text.toString().trim().uppercase(Locale.getDefault())
 
     private fun setupMapLaunchers() {
         pickupMapLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
@@ -171,21 +300,46 @@ class OfferRideActivity : AppCompatActivity() {
 
     // ---------------------------------------------------------------- seats
 
-    private fun selectSeatChip(index: Int) {
-        val cap = if (selectedVehicle.isEmpty()) 6 else seatCapacity(selectedVehicle)
-        if (index + 1 > cap) {
-            Toast.makeText(this, "A ${selectedVehicle.lowercase()} can carry at most ${UiKit.plural(cap, "passenger")}", Toast.LENGTH_SHORT).show()
-            return
+    /** You, then one seat per passenger the vehicle holds: the first [selectedSeats] are offered. */
+    private fun renderSeats() {
+        binding.tvSeatCount.text = selectedSeats.toString()
+        binding.tvSeatLabel.text = if (selectedSeats == 1) "seat to offer" else "seats to offer"
+        binding.layoutSeats.removeAllViews()
+        for (seat in 0..seatCapacity(selectedVehicle)) {
+            val label = when {
+                seat == 0 -> "You"
+                seat <= selectedSeats -> "Free"
+                else -> "Taken"
+            }
+            val color = getColor(
+                when (label) {
+                    "You" -> R.color.primary_dark_blue
+                    "Free" -> R.color.accent_blue
+                    else -> R.color.text_secondary
+                },
+            )
+            val view = TextView(this).apply {
+                text = label
+                gravity = Gravity.CENTER
+                includeFontPadding = false
+                typeface = ResourcesCompat.getFont(context, R.font.jakarta_700)
+                textSize = 9f
+                setTextColor(color)
+                val icon = ContextCompat.getDrawable(context, R.drawable.rh_ic_seat)!!.mutate()
+                // Seats for friends are paler than their label
+                icon.setTint(if (label == "Taken") 0xFFC9CEDD.toInt() else color)
+                setCompoundDrawablesWithIntrinsicBounds(null, icon, null, null)
+                compoundDrawablePadding = UiKit.dp(context, 4)
+                contentDescription = "Seat $seat, $label"
+                if (seat > 0) setOnClickListener {
+                    // The last free seat gives itself up; any other seat becomes the last free one
+                    selectedSeats = if (seat == selectedSeats) (seat - 1).coerceAtLeast(1) else seat
+                    renderSeats()
+                    recalcFare()
+                }
+            }
+            binding.layoutSeats.addView(view, LinearLayout.LayoutParams(0, UiKit.dp(this, 52), 1f))
         }
-        selectedSeats = index + 1
-        highlight(seatChips, index)
-        recalcFare()
-    }
-
-    private fun applySeatCapacity() {
-        val cap = seatCapacity(selectedVehicle)
-        seatChips.forEachIndexed { i, chip -> chip.alpha = if (i + 1 <= cap) 1f else 0.35f }
-        if (selectedSeats > cap) selectSeatChip(cap - 1)
     }
 
     // ----------------------------------------------------------------- fare
@@ -206,7 +360,7 @@ class OfferRideActivity : AppCompatActivity() {
             Location.distanceBetween(pLat, pLng, dLat, dLng, dist)
             tripKm = dist[0] / 1000.0 * 1.3
         }
-        val tripCost = BASE_FARE + tripKm * costPerKm(selectedVehicle)
+        tripCost = BASE_FARE + tripKm * costPerKm(selectedVehicle)
         suggestedPrice = max(MIN_FARE, (tripCost / (selectedSeats + 1)).roundToInt())
         renderPrice()
     }
@@ -233,44 +387,52 @@ class OfferRideActivity : AppCompatActivity() {
     private fun renderPrice() {
         if (suggestedPrice == 0 && customPrice == null) {
             binding.tvCalculatedPrice.text = "₹—"
+            binding.tvSuggested.visibility = View.GONE
             binding.tvPriceBreakdown.text = "Pick route and vehicle to estimate a fair cost-sharing price"
             return
         }
         binding.tvCalculatedPrice.text = if (price == 0) "Free" else "₹$price"
-        binding.tvPriceBreakdown.text = if (customPrice != null) {
+        binding.tvSuggested.visibility = View.VISIBLE
+        binding.tvSuggested.text = if (customPrice != null) {
             "Custom price · suggested ₹$suggestedPrice"
         } else {
-            val distance = if (roadDistance) {
-                String.format(Locale.getDefault(), "%.1f km by road", tripKm) + (tripMinutes?.let { " · ~${it.roundToInt().coerceAtLeast(1)} min" } ?: "")
-            } else {
-                String.format(Locale.getDefault(), "≈ %.1f km", tripKm)
-            }
-            "$distance · cost split between you and ${UiKit.plural(selectedSeats, "passenger")}"
+            "Suggested · trip cost about ₹${tripCost.roundToInt()}"
+        }
+        binding.tvPriceBreakdown.text = if (roadDistance) {
+            String.format(Locale.getDefault(), "%.1f km by road", tripKm) + (tripMinutes?.let { " · ~${it.roundToInt().coerceAtLeast(1)} min" } ?: "")
+        } else {
+            String.format(Locale.getDefault(), "≈ %.1f km", tripKm)
         }
     }
 
     private fun editPrice() {
-        val input = EditText(this).apply {
-            inputType = InputType.TYPE_CLASS_NUMBER
-            hint = if (suggestedPrice > 0) "Suggested ₹$suggestedPrice" else "Price in ₹"
-            setText(customPrice?.toString().orEmpty())
-            setPadding(UiKit.dp(context, 20), UiKit.dp(context, 16), UiKit.dp(context, 20), UiKit.dp(context, 16))
+        val sheet = SheetPriceBinding.inflate(layoutInflater)
+        var typed = customPrice?.toString().orEmpty()
+        fun show() {
+            sheet.tvTyped.text = if (typed.isEmpty()) "₹—" else "₹$typed"
         }
-        AlertDialog.Builder(this)
-            .setTitle("Price per seat")
-            .setMessage("Charge only to share costs. Enter 0 to offer a free ride.")
-            .setView(input)
-            .setPositiveButton("Set") { _, _ ->
-                val v = input.text.toString().trim().toIntOrNull()
-                when {
-                    v == null -> Toast.makeText(this, "Enter a number", Toast.LENGTH_SHORT).show()
-                    v > 2000 -> Toast.makeText(this, "That's too high for a campus ride", Toast.LENGTH_SHORT).show()
-                    else -> { customPrice = v; renderPrice() }
-                }
+        show()
+        UiKit.setVisible(sheet.btnSuggested, suggestedPrice > 0)
+        sheet.btnSuggested.text = "Use suggested ₹$suggestedPrice"
+        for (i in 0 until sheet.keys.childCount) {
+            val key = sheet.keys.getChildAt(i)
+            val digit = key.tag as? String ?: continue
+            key.setOnClickListener {
+                typed = if (digit == "del") typed.dropLast(1) else (typed + digit).take(5).toInt().toString()
+                show()
             }
-            .setNeutralButton("Use suggested") { _, _ -> customPrice = null; renderPrice() }
-            .setNegativeButton("Cancel", null)
-            .show()
+        }
+        val dialog = bottomSheet(sheet.root)
+        sheet.btnSuggested.setOnClickListener { customPrice = null; renderPrice(); dialog.dismiss() }
+        sheet.btnSet.setOnClickListener {
+            val v = typed.toIntOrNull()
+            when {
+                v == null -> message("Enter a number")
+                v > MAX_PRICE -> message("That's too high for a campus ride")
+                else -> { customPrice = v; renderPrice(); dialog.dismiss() }
+            }
+        }
+        dialog.show()
     }
 
     // ----------------------------------------------------------- date/time
@@ -301,64 +463,46 @@ class OfferRideActivity : AppCompatActivity() {
 
     // -------------------------------------------------------------- submit
 
-    private fun publish() {
+    /** Why the route or departure time can't be used, or null when they can. */
+    private fun tripProblem(): String? {
         val pLat = pickupLat; val pLng = pickupLng; val dLat = dropLat; val dLng = dropLng
-        val problem = when {
-            pLat == null || pLng == null || pickupAddress.isBlank() -> getString(R.string.validate_pickup)
-            dLat == null || dLng == null || dropAddress.isBlank() -> getString(R.string.validate_drop)
-            selectedDate.isEmpty() -> getString(R.string.validate_date)
-            selectedTime.isEmpty() -> getString(R.string.validate_time)
-            selectedVehicle.isEmpty() -> getString(R.string.validate_vehicle)
-            else -> null
-        }
-        if (problem != null) {
-            Toast.makeText(this, problem, Toast.LENGTH_SHORT).show()
-            return
-        }
+        if (pLat == null || pLng == null || pickupAddress.isBlank()) return getString(R.string.validate_pickup)
+        if (dLat == null || dLng == null || dropAddress.isBlank()) return getString(R.string.validate_drop)
+        if (selectedDate.isEmpty()) return getString(R.string.validate_date)
+        if (selectedTime.isEmpty()) return getString(R.string.validate_time)
         val departure = ModelMapper.combineLocalDateTimeToMillis(selectedDate, selectedTime)
         if (departure == null || departure < System.currentTimeMillis() + MIN_LEAD_MINUTES * 60_000L) {
-            Toast.makeText(this, "Departure must be at least $MIN_LEAD_MINUTES minutes from now", Toast.LENGTH_LONG).show()
-            return
+            return "Departure must be at least $MIN_LEAD_MINUTES minutes from now"
         }
         val results = FloatArray(1)
-        Location.distanceBetween(pLat!!, pLng!!, dLat!!, dLng!!, results)
-        if (results[0] < 300f) {
-            Toast.makeText(this, "Pickup and drop are too close together", Toast.LENGTH_SHORT).show()
-            return
-        }
-
-        val vehicleNumber = binding.etVehicleNumber.text.toString().trim().uppercase(Locale.getDefault())
-        val summary = "${UiKit.shortPlace(pickupAddress)} → ${UiKit.shortPlace(dropAddress)}\n" +
-            "${binding.tvDate.text}, ${binding.tvTime.text}\n" +
-            "$selectedSeats seat(s) · $selectedVehicle · ${if (price == 0) "Free" else "₹$price/seat"}"
-        AlertDialog.Builder(this)
-            .setTitle("Publish this ride?")
-            .setMessage(summary)
-            .setPositiveButton("Publish") { _, _ ->
-                viewModel.publishRide(
-                    pickupAddress, pLat, pLng,
-                    dropAddress, dLat, dLng,
-                    selectedDate, selectedTime,
-                    selectedSeats, price,
-                    selectedVehicle, vehicleNumber.ifBlank { null },
-                )
-            }
-            .setNegativeButton("Edit", null)
-            .show()
+        Location.distanceBetween(pLat, pLng, dLat, dLng, results)
+        return if (results[0] < 300f) "Pickup and drop are too close together" else null
     }
 
-    private fun highlight(chips: List<TextView>, selectedIndex: Int) {
-        chips.forEachIndexed { i, chip ->
-            val selected = i == selectedIndex
-            chip.isSelected = selected
-            if (selected) {
-                chip.setBackgroundResource(R.drawable.bg_search_button)
-                chip.setTextColor(Color.WHITE)
-            } else {
-                chip.setBackgroundResource(R.drawable.bg_seat_chip)
-                chip.setTextColor(getColor(R.color.text_primary))
-            }
+    private fun publish() {
+        val problem = tripProblem() ?: if (selectedVehicle.isEmpty()) getString(R.string.validate_vehicle) else null
+        if (problem != null) {
+            message(problem)
+            return
         }
+        val seats = UiKit.plural(selectedSeats, "seat")
+        confirmSheet(
+            title = "Publish this ride?",
+            headline = routeText(pickupAddress, dropAddress),
+            body = "${binding.tvDate.text}, ${binding.tvTime.text}\n$seats · $selectedVehicle · ${if (price == 0) "Free" else "₹$price a seat"}",
+            primary = "Publish",
+            onPrimary = {
+                viewModel.publishRide(
+                    pickupAddress, pickupLat!!, pickupLng!!,
+                    dropAddress, dropLat!!, dropLng!!,
+                    selectedDate, selectedTime,
+                    selectedSeats, price,
+                    selectedVehicle, vehicleNumber().ifBlank { null },
+                )
+            },
+            secondary = "Edit",
+            filledSecondary = true,
+        )
     }
 
     private fun observeViewModel() {
@@ -373,16 +517,13 @@ class OfferRideActivity : AppCompatActivity() {
                 launch {
                     viewModel.error.collect { msg ->
                         if (!msg.isNullOrBlank()) {
-                            Toast.makeText(this@OfferRideActivity, msg, Toast.LENGTH_LONG).show()
+                            message(msg)
                             viewModel.clearError()
                         }
                     }
                 }
                 launch {
-                    viewModel.isPublishing.collect { busy ->
-                        binding.btnPublish.isEnabled = !busy
-                        binding.btnPublish.text = if (busy) "Publishing…" else getString(R.string.btn_offer_ride)
-                    }
+                    viewModel.isPublishing.collect { renderButton() }
                 }
             }
         }

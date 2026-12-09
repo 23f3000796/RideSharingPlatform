@@ -1,161 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@color/background_light"
-    tools:context=".RideSummaryActivity">
-
-    <com.google.android.material.appbar.AppBarLayout
-        android:id="@+id/appBar"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="@android:color/transparent">
-
-        <com.google.android.material.appbar.CollapsingToolbarLayout
-            android:id="@+id/collapsing_toolbar"
-            android:layout_width="match_parent"
-            android:layout_height="320dp"
-            app:layout_scrollFlags="scroll|exitUntilCollapsed"
-            app:contentScrim="@color/primary_dark_blue">
-
-            <!-- 🗺️ Parallax Map Header -->
-            <androidx.fragment.app.FragmentContainerView
-                android:id="@+id/mapSummary"
-                android:name="com.google.android.gms.maps.SupportMapFragment"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                app:layout_collapseMode="parallax" />
-
-            <androidx.appcompat.widget.Toolbar
-                android:id="@+id/toolbar"
-                android:layout_width="match_parent"
-                android:layout_height="?attr/actionBarSize"
-                app:layout_collapseMode="pin"
-                app:navigationIcon="@drawable/ic_back_arrow" />
-
-        </com.google.android.material.appbar.CollapsingToolbarLayout>
-    </com.google.android.material.appbar.AppBarLayout>
-
-    <androidx.core.widget.NestedScrollView
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        app:layout_behavior="@string/appbar_scrolling_view_behavior"
-        android:background="@drawable/bg_bottom_sheet"
-        android:layout_marginTop="-28dp">
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:padding="24dp">
-
-            <View
-                android:layout_width="40dp"
-                android:layout_height="4dp"
-                android:layout_gravity="center"
-                android:background="@color/border_divider"
-                android:layout_marginBottom="24dp" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Ride Published Successfully!"
-                android:textColor="@color/icon_offer"
-                android:textSize="18sp"
-                android:textStyle="bold"
-                android:layout_marginBottom="8dp" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Students can now find and request your ride."
-                android:textColor="@color/text_secondary"
-                android:textSize="14sp"
-                android:layout_marginBottom="24dp" />
-
-            <!-- Summary Details -->
-            <com.google.android.material.card.MaterialCardView
-    app:cardBackgroundColor="@color/card_background"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="2dp"
-                android:layout_marginBottom="24dp">
-                
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="16dp">
-
-                    <TextView
-                        android:id="@+id/tvSummaryRoute"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Route Summary"
-                        android:textColor="@color/text_primary"
-                        android:textStyle="bold"
-                        android:layout_marginBottom="12dp" />
-
-                    <TextView
-                        android:id="@+id/tvSummaryPickup"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="From: Koramangala"
-                        android:textColor="@color/text_secondary"
-                        android:textSize="14sp" />
-
-                    <TextView
-                        android:id="@+id/tvSummaryDrop"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="To: Whitefield"
-                        android:textColor="@color/text_secondary"
-                        android:textSize="14sp"
-                        android:layout_marginTop="4dp" />
-
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:layout_marginBottom="32dp">
-
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Price per seat" android:textColor="@color/text_secondary" android:textSize="12sp" />
-                    <TextView android:id="@+id/tvSummaryPrice" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="₹450.00" android:textColor="@color/accent_blue" android:textSize="18sp" android:textStyle="bold" android:layout_marginTop="4dp" />
-                </LinearLayout>
-
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Seats" android:textColor="@color/text_secondary" android:textSize="12sp" />
-                    <TextView android:id="@+id/tvSummarySeats" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="3 Available" android:textColor="@color/text_primary" android:textSize="18sp" android:textStyle="bold" android:layout_marginTop="4dp" />
-                </LinearLayout>
-
-            </LinearLayout>
-
-            <Button
-                android:id="@+id/btnDone"
-                android:layout_width="match_parent"
-                android:layout_height="56dp"
-                android:background="@drawable/bg_search_button"
-                android:text="Back to Home"
-                android:textColor="@color/text_on_dark"
-                android:textStyle="bold"
-                android:textAllCaps="false" />
-
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:tools="http://schemas.android.com/tools" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/primary_dark_blue">
+    <ImageView android:id="@+id/ivArt" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" android:importantForAccessibility="no" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:paddingHorizontal="18dp" android:paddingBottom="14dp">
+        <LinearLayout android:id="@+id/topBar" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="28dp" android:orientation="vertical" android:gravity="center_horizontal">
+            <TextView style="@style/Rh.Title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Your ride is live" android:textSize="28sp" android:textColor="#FFFFFF" />
+            <TextView style="@style/Rh.Body" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Seat requests will show up on Home." android:textSize="14sp" android:textColor="#E6EAF8" />
         </LinearLayout>
-    </androidx.core.widget.NestedScrollView>
-
-</androidx.coordinatorlayout.widget.CoordinatorLayout>
+        <Space android:layout_width="1dp" android:layout_height="0dp" android:layout_weight="1" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@drawable/rh_ticket" android:orientation="vertical" android:padding="18dp">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
+                <TextView android:id="@+id/tvTicketTime" style="@style/Rh.Title" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:textColor="#FFFFFF" />
+                <TextView android:id="@+id/tvTicketDate" style="@style/Rh.Small" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#A9B4D6" />
+            </LinearLayout>
+            <TextView android:id="@+id/tvTicketRoute" style="@style/Rh.Strong" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#FFFFFF" />
+            <View android:layout_width="match_parent" android:layout_height="2dp" android:layout_marginVertical="14dp" android:background="@drawable/rh_dash_light" android:layerType="software" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:gravity="start">
+                <TextView style="@style/Rh.Small" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Seats" android:textSize="11sp" android:textColor="#A9B4D6" />
+                <TextView android:id="@+id/tvTicketSeats" style="@style/Rh.Strong" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#FFFFFF" android:textSize="13sp" />
+            </LinearLayout><LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:gravity="center_horizontal">
+                <TextView style="@style/Rh.Small" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Number plate" android:textSize="11sp" android:textColor="#A9B4D6" />
+                <TextView android:id="@+id/tvTicketPlate" style="@style/Rh.Strong" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#FFFFFF" android:textSize="13sp" />
+            </LinearLayout><LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:gravity="end">
+                <TextView style="@style/Rh.Small" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Per seat" android:textSize="11sp" android:textColor="#A9B4D6" />
+                <TextView android:id="@+id/tvTicketPrice" style="@style/Rh.Strong" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#FFFFFF" android:textSize="13sp" />
+            </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+        <android.widget.Button android:id="@+id/btnDone" style="@style/Rh.Button" android:layout_width="match_parent" android:layout_marginTop="14dp" android:text="Done" />
+    </LinearLayout>
+</FrameLayout>

@@ -7,6 +7,8 @@ import android.view.View
 import android.widget.TextView
 import androidx.annotation.ColorRes
 import androidx.core.content.ContextCompat
+import java.text.SimpleDateFormat
+import java.util.Date
 import java.util.Locale
 
 /** Small shared UI helpers so every screen renders statuses, chips and numbers the same way. */
@@ -90,18 +92,24 @@ object UiKit {
         view.visibility = if (visible) View.VISIBLE else View.GONE
     }
 
+    /** "Car, MP09AB1234"; blank parts are skipped. (The app has no vehicle colour field.) */
+    fun vehicleLine(type: String, plate: String) = listOf(type, plate).filter { it.isNotBlank() }.joinToString(", ")
+
+    fun clock(): String = SimpleDateFormat("h:mm a", Locale.getDefault()).format(Date())
+
     /** Plain-text ride summary for sharing with friends / family (safety). */
-    fun shareRideText(ride: RideResult): String = buildString {
-        appendLine("I'm travelling with Raahi")
-        appendLine("Driver: ${ride.driverName}")
-        if (ride.vehicleType.isNotBlank() || ride.vehicleNumber.isNotBlank()) {
-            appendLine("Vehicle: ${listOf(ride.vehicleType, ride.vehicleNumber).filter { it.isNotBlank() }.joinToString(" · ")}")
-        }
-        appendLine("From: ${ride.pickupAddress}")
-        appendLine("To: ${ride.dropAddress}")
-        appendLine("Departure: ${ride.date}, ${ride.time}")
-        append("Route: https://www.google.com/maps/dir/?api=1&origin=${ride.pickupLat},${ride.pickupLng}&destination=${ride.dropLat},${ride.dropLng}")
+    fun shareRideText(ride: RideResult): String {
+        val departure = if (ride.departureMillis > 0) SimpleDateFormat("EEE d MMM, h:mm a", Locale.getDefault()).format(Date(ride.departureMillis))
+        else "${ride.date}, ${ride.time}"
+        val vehicle = vehicleLine(ride.vehicleType, ride.vehicleNumber)
+        return "🚗 JUSTHOPIN TRIP DETAILS\n${RideRepository.currentUser.name} is travelling with:\n\nDriver: ${ride.driverName}\n" +
+            (if (vehicle.isNotBlank()) "Vehicle: $vehicle\n" else "") +
+            "From: ${shortPlace(ride.pickupAddress)}\nTo: ${shortPlace(ride.dropAddress)}\nDeparture: $departure\n\n" +
+            "📍 Route: https://www.google.com/maps/dir/?api=1&origin=${ride.pickupLat},${ride.pickupLng}&destination=${ride.dropLat},${ride.dropLng}" +
+            "\n\nI will confirm once I have reached."
     }
+
+    fun reachedText(drop: String) = "✅ REACHED SAFELY\n${RideRepository.currentUser.name} reached ${shortPlace(drop)} at ${clock()}."
 
     fun shareText(context: Context, text: String, title: String = "Share via") {
         val intent = Intent(Intent.ACTION_SEND).apply {

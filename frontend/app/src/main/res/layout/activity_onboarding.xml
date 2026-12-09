@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:tools="http://schemas.android.com/tools" android:layout_width="match_parent" android:layout_height="match_parent" android:background="#FFFFFF">
+    <androidx.viewpager2.widget.ViewPager2 android:id="@+id/pager" android:layout_width="match_parent" android:layout_height="match_parent" />
+    <TextView android:id="@+id/btnSkip" style="@style/Rh.Strong" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="top|end" android:layout_marginTop="14dp" android:layout_marginEnd="14dp"
+        android:background="@drawable/rh_chip" android:alpha="0.92" android:paddingHorizontal="14dp" android:paddingVertical="10dp" android:text="Skip" android:textSize="12sp" android:includeFontPadding="false" android:gravity="center" android:minHeight="0dp" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="bottom" android:gravity="center_vertical" android:orientation="horizontal" android:paddingStart="26dp" android:paddingEnd="20dp" android:paddingBottom="18dp">
+        <View android:id="@+id/dot1" android:layout_width="26dp" android:layout_height="8dp" android:layout_marginEnd="6dp" android:background="@drawable/rh_dot_on" /><View android:id="@+id/dot2" android:layout_width="8dp" android:layout_height="8dp" android:layout_marginEnd="6dp" android:background="@drawable/rh_dot_off" /><View android:id="@+id/dot3" android:layout_width="8dp" android:layout_height="8dp" android:layout_marginEnd="6dp" android:background="@drawable/rh_dot_off" />
+        <Space android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
+        <android.widget.Button android:id="@+id/btnNext" style="@style/Rh.Button" android:layout_width="wrap_content" android:paddingHorizontal="28dp" android:minWidth="150dp" android:maxLines="1" android:text="Next" android:includeFontPadding="false" android:gravity="center" android:minHeight="0dp" />
+    </LinearLayout>
+</FrameLayout>

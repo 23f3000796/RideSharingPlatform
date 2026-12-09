@@ -11,7 +11,6 @@ import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.util.Log
-import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
@@ -42,7 +41,7 @@ import kotlin.coroutines.resume
  * Professional Map Picker Activity with Center-Pin Selection logic.
  * Updated to use AutocompleteSupportFragment for robust search integration.
  */
-class MapPickerActivity : AppCompatActivity(), OnMapReadyCallback {
+class MapPickerActivity : BaseActivity(), OnMapReadyCallback {
 
     companion object {
         const val EXTRA_TITLE = "extra_title"
@@ -72,7 +71,9 @@ class MapPickerActivity : AppCompatActivity(), OnMapReadyCallback {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityMapPickerBinding.inflate(layoutInflater)
+        drawUnderStatusBar()
         setContentView(binding.root)
+        binding.topBar.marginBelowStatusBar()
 
         fusedLocationClient = LocationServices.getFusedLocationProviderClient(this)
 
@@ -91,6 +92,14 @@ class MapPickerActivity : AppCompatActivity(), OnMapReadyCallback {
 
         val title = intent.getStringExtra(EXTRA_TITLE) ?: getString(R.string.map_picker_title_default)
         binding.tvTitle.text = title
+        val kind = when {
+            title.contains("pick", true) || title.contains("start", true) -> "pickup"
+            else -> "drop"
+        }
+        binding.tvKind.text = "${kind.uppercase()} LOCATION"
+        binding.btnConfirm.text = "Confirm $kind"
+        binding.tvTitle.text = if (kind == "pickup") "Pickup here" else "Drop here"
+        showQuickPlaces()
 
         val mapFragment = supportFragmentManager.findFragmentById(R.id.map_view) as? SupportMapFragment
         mapFragment?.getMapAsync(this)
@@ -98,6 +107,19 @@ class MapPickerActivity : AppCompatActivity(), OnMapReadyCallback {
         binding.btnBack.setOnClickListener { finish() }
         binding.fabMyLocation.setOnClickListener { goToMyLocation(true) }
         binding.btnConfirm.setOnClickListener { confirmLocation() }
+    }
+
+    /** Places searched often, plus campus: tap to move the pin there. */
+    private fun showQuickPlaces() {
+        val campus = History.Place("SUAS Campus", BuildConfig.CAMPUS_LAT, BuildConfig.CAMPUS_LNG)
+        val places = History.quickPlaces().filter { it.name != campus.name }.take(2) + campus
+        listOf(binding.chipPlace1, binding.chipPlace2, binding.chipPlace3).zip(places).forEach { (chip, place) ->
+            chip.text = UiKit.shortPlace(place.name).take(14)
+            chip.visibility = android.view.View.VISIBLE
+            chip.setOnClickListener {
+                googleMap?.animateCamera(CameraUpdateFactory.newLatLngZoom(LatLng(place.lat, place.lng), 16f))
+            }
+        }
     }
 
     private fun initPlacesSDK() {
@@ -121,6 +143,23 @@ class MapPickerActivity : AppCompatActivity(), OnMapReadyCallback {
                 as? AutocompleteSupportFragment
 
         autocompleteFragment?.apply {
+            // The library's own field is far larger than the design's
+            view?.post {
+                view?.findViewById<android.widget.EditText>(com.google.android.libraries.places.R.id.places_autocomplete_search_input)?.apply {
+                    textSize = 14f
+                    hint = "Search a place"
+                }
+                view?.findViewById<android.widget.ImageView>(com.google.android.libraries.places.R.id.places_autocomplete_search_button)?.apply {
+                    imageTintList = android.content.res.ColorStateList.valueOf(0xFF1D4ED8.toInt())
+                    setPadding(0, 0, 0, 0)
+                    layoutParams = (layoutParams as android.view.ViewGroup.MarginLayoutParams).apply {
+                        width = UiKit.dp(this@MapPickerActivity, 18)
+                        height = UiKit.dp(this@MapPickerActivity, 18)
+                        marginStart = UiKit.dp(this@MapPickerActivity, 14)
+                        marginEnd = UiKit.dp(this@MapPickerActivity, 8)
+                    }
+                }
+            }
             // Specify the types of place data to return.
             setPlaceFields(listOf(Place.Field.ID, Place.Field.NAME, Place.Field.LAT_LNG, Place.Field.ADDRESS))
             
@@ -147,7 +186,7 @@ class MapPickerActivity : AppCompatActivity(), OnMapReadyCallback {
                     if (status.isCanceled) return
                     
                     val msg = status.statusMessage ?: getString(R.string.toast_places_fallback)
-                    Toast.makeText(this@MapPickerActivity, msg, Toast.LENGTH_LONG).show()
+                    this@MapPickerActivity.message(msg)
                 }
             })
         }
@@ -253,7 +292,7 @@ class MapPickerActivity : AppCompatActivity(), OnMapReadyCallback {
         val lm = getSystemService(LOCATION_SERVICE) as LocationManager
         if (!lm.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
             if (isManual) {
-                Toast.makeText(this, "Please enable GPS", Toast.LENGTH_SHORT).show()
+                message("Please enable GPS")
                 startActivity(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS))
             }
             return
@@ -270,7 +309,7 @@ class MapPickerActivity : AppCompatActivity(), OnMapReadyCallback {
                         fusedLocationClient.lastLocation.addOnSuccessListener { lastLoc ->
                             lastLoc?.let {
                                 googleMap?.animateCamera(CameraUpdateFactory.newLatLngZoom(LatLng(it.latitude, it.longitude), DEFAULT_ZOOM))
-                            } ?: run { if (isManual) Toast.makeText(this, "Location fix failed", Toast.LENGTH_SHORT).show() }
+                            } ?: run { if (isManual) message("Location fix failed") }
                         }
                     }
                 }
@@ -308,7 +347,7 @@ class MapPickerActivity : AppCompatActivity(), OnMapReadyCallback {
 
     private fun confirmLocation() {
         if (selectedLat == null || selectedLng == null) {
-            Toast.makeText(this, R.string.toast_select_location, Toast.LENGTH_SHORT).show()
+            message(getString(R.string.toast_select_location))
             return
         }
         if (selectedAddress.isBlank() || selectedAddress == getString(R.string.map_picker_title_default)) {

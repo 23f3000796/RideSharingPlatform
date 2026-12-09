@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:tools="http://schemas.android.com/tools" android:layout_width="310dp" android:layout_height="wrap_content" android:layout_marginEnd="10dp" android:background="@drawable/rh_card" android:elevation="8dp" android:outlineSpotShadowColor="#66405080" android:orientation="vertical" android:padding="18dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="bottom">
+        <TextView android:id="@+id/tvTime" style="@style/Rh.Title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="23sp" />
+        <TextView android:id="@+id/tvDate" style="@style/Rh.Small" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:layout_weight="1" android:paddingBottom="4dp" />
+        <TextView android:id="@+id/tvPrice" style="@style/Rh.Title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="23sp" />
+        <TextView android:id="@+id/tvPriceNote" style="@style/Rh.Small" android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingBottom="4dp" />
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:gravity="center_vertical">
+        <TextView android:id="@+id/tvAvatar" android:layout_width="36dp" android:layout_height="36dp" android:gravity="center" android:textColor="#FFFFFF" android:fontFamily="@font/jakarta_700" />
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="10dp" android:layout_weight="1" android:orientation="vertical">
+            <TextView android:id="@+id/tvDriver" style="@style/Rh.Strong" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+            <TextView android:id="@+id/tvDriverMeta" style="@style/Rh.Small" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+        </LinearLayout>
+        <TextView android:id="@+id/tvSeatsLeft" style="@style/Rh.Small" android:layout_width="wrap_content" android:layout_height="wrap_content" android:background="@drawable/rh_green_pill" android:paddingHorizontal="10dp" android:paddingVertical="5dp" android:includeFontPadding="false" android:gravity="center" android:minHeight="0dp" />
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:background="@drawable/rh_field" android:orientation="vertical" android:paddingHorizontal="12dp" android:paddingVertical="4dp">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:paddingVertical="5dp">
+            <ImageView android:layout_width="10dp" android:layout_height="10dp" android:src="@drawable/rh_mk_start" android:importantForAccessibility="no" />
+            <TextView style="@style/Rh.Small" android:layout_width="46dp" android:layout_height="wrap_content" android:text="Pickup" android:layout_marginStart="8dp" />
+            <TextView android:id="@+id/tvPickup" style="@style/Rh.Strong" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:ellipsize="end" android:maxLines="1" android:textSize="12sp" />
+            <TextView android:id="@+id/tvPickupAway" style="@style/Rh.Small" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:textColor="#B26B00" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:paddingVertical="5dp">
+            <ImageView android:layout_width="10dp" android:layout_height="10dp" android:src="@drawable/rh_mk_end" android:importantForAccessibility="no" />
+            <TextView style="@style/Rh.Small" android:layout_width="46dp" android:layout_height="wrap_content" android:text="Drop" android:layout_marginStart="8dp" />
+            <TextView android:id="@+id/tvDrop" style="@style/Rh.Strong" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:ellipsize="end" android:maxLines="1" android:textSize="12sp" />
+            <TextView android:id="@+id/tvDropAway" style="@style/Rh.Small" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:textColor="#B26B00" />
+        </LinearLayout>
+    </LinearLayout>
+    <TextView android:id="@+id/tvMatch" style="@style/Rh.Small" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:textColor="@color/success" />
+    <android.widget.Button android:id="@+id/btnView" style="@style/Rh.Button" android:layout_width="match_parent" android:text="View ride" android:layout_marginTop="8dp" android:layout_height="46dp" android:includeFontPadding="false" android:gravity="center" android:minHeight="0dp" />
+</LinearLayout>

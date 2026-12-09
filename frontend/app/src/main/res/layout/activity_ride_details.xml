@@ -1,491 +1,114 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@color/background_light"
-    tools:context=".RideDetailsActivity">
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:tools="http://schemas.android.com/tools" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/background_light" tools:context=".RideDetailsActivity">
 
-    <com.google.android.material.appbar.AppBarLayout
-        android:id="@+id/appBar"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="@android:color/transparent">
+    <androidx.fragment.app.FragmentContainerView android:id="@+id/mapDetail" android:name="com.google.android.gms.maps.SupportMapFragment" android:layout_width="0dp" android:layout_height="0dp" app:layout_constraintTop_toTopOf="parent" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" />
 
-        <com.google.android.material.appbar.CollapsingToolbarLayout
-            android:id="@+id/collapsing_toolbar"
-            android:layout_width="match_parent"
-            android:layout_height="300dp"
-            app:contentScrim="@color/primary_dark_blue"
-            app:layout_scrollFlags="scroll|exitUntilCollapsed">
+    <LinearLayout android:id="@+id/topBar" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:paddingHorizontal="14dp" android:clipToPadding="false" android:paddingBottom="8dp" app:layout_constraintTop_toTopOf="parent" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent">
+        <ImageView android:id="@+id/btnBack" android:layout_width="44dp" android:layout_height="44dp" android:background="@drawable/rh_circle_white" android:elevation="6dp" android:contentDescription="Back" android:src="@drawable/rh_ic_chevron_back" android:scaleType="center" />
+        <Space android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
+        <TextView android:id="@+id/btnSOS" android:layout_width="44dp" android:layout_height="44dp" android:background="@drawable/rh_circle_white" android:elevation="6dp" android:gravity="center" android:layout_marginEnd="10dp" android:contentDescription="Emergency SOS" android:text="SOS" android:textColor="@color/danger" android:textSize="12sp" android:fontFamily="@font/jakarta_700" android:includeFontPadding="false" android:minHeight="0dp" />
+        <ImageView android:id="@+id/btnShare" android:layout_width="44dp" android:layout_height="44dp" android:background="@drawable/rh_circle_white" android:elevation="6dp" android:gravity="center" android:contentDescription="Share trip" android:padding="11dp" android:src="@drawable/rh_ic_share" />
+    </LinearLayout>
 
-            <androidx.fragment.app.FragmentContainerView
-                android:id="@+id/mapDetail"
-                android:name="com.google.android.gms.maps.SupportMapFragment"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                app:layout_collapseMode="parallax" />
+    <androidx.core.widget.NestedScrollView android:id="@+id/sheet" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_margin="10dp" android:background="@drawable/rh_card" android:elevation="10dp" app:layout_constrainedHeight="true" app:layout_constraintVertical_bias="1" app:layout_constraintTop_toBottomOf="@id/topBar" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="18dp">
 
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="88dp"
-                android:background="@drawable/bg_status_scrim"
-                app:layout_collapseMode="pin" />
-
-            <androidx.appcompat.widget.Toolbar
-                android:id="@+id/toolbar"
-                android:layout_width="match_parent"
-                android:layout_height="?attr/actionBarSize"
-                app:layout_collapseMode="pin"
-                app:navigationIcon="@drawable/bg_back_on_map" />
-        </com.google.android.material.appbar.CollapsingToolbarLayout>
-    </com.google.android.material.appbar.AppBarLayout>
-
-    <androidx.core.widget.NestedScrollView
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:background="@drawable/bg_bottom_sheet"
-        android:clipToPadding="false"
-        android:paddingBottom="96dp"
-        app:layout_behavior="@string/appbar_scrolling_view_behavior">
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:padding="20dp">
-
-            <View
-                android:layout_width="40dp"
-                android:layout_height="4dp"
-                android:layout_gravity="center"
-                android:layout_marginBottom="20dp"
-                android:background="@color/border_divider" />
-
-            <!-- Status line (hosting / requested / booked / ride state) -->
-            <TextView
-                android:id="@+id/tvDriverStatus"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="12dp"
-                android:textSize="12sp"
-                android:textStyle="bold"
-                android:visibility="gone"
-                tools:text="REQUEST PENDING"
-                tools:visibility="visible" />
-
-            <!-- Driver -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:id="@+id/tvAvatar"
-                    android:layout_width="56dp"
-                    android:layout_height="56dp"
-                    android:gravity="center"
-                    android:textColor="@android:color/white"
-                    android:textSize="20sp"
-                    android:textStyle="bold"
-                    tools:text="IS" />
-
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="14dp"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
-
-                    <LinearLayout
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:gravity="center_vertical">
-
-                        <TextView
-                            android:id="@+id/tvDriverName"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:textColor="@color/text_primary"
-                            android:textSize="19sp"
-                            android:textStyle="bold"
-                            tools:text="Ishita Das" />
-
-                        <ImageView
-                            android:id="@+id/imgVerified"
-                            android:layout_width="18dp"
-                            android:layout_height="18dp"
-                            android:layout_marginStart="6dp"
-                            android:contentDescription="Verified student"
-                            android:src="@drawable/ic_verified"
-                            app:tint="@color/success" />
+            <!-- Seat confirmed -->
+            <LinearLayout android:id="@+id/layoutConfirmed" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_horizontal" android:orientation="vertical" android:visibility="gone">
+                <ImageView android:layout_width="48dp" android:layout_height="48dp" android:background="@drawable/rh_check_bg" android:src="@drawable/rh_ic_check_big" android:scaleType="center" android:importantForAccessibility="no" />
+                <TextView style="@style/Rh.Title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Seat confirmed" android:layout_marginTop="8dp" android:textSize="20sp" />
+                <TextView android:id="@+id/tvConfirmedBy" style="@style/Rh.Small" android:layout_width="wrap_content" android:layout_height="wrap_content"  />
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14dp" android:background="@drawable/rh_ticket" android:orientation="vertical" android:padding="16dp">
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
+                        <TextView android:id="@+id/tvTicketTime" style="@style/Rh.Title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#FFFFFF" android:textSize="23sp" />
+                        <Space android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
+                        <TextView android:id="@+id/tvTicketDate" style="@style/Rh.Small" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#A9B4D6" />
                     </LinearLayout>
+                    <TextView android:id="@+id/tvTicketRoute" style="@style/Rh.Strong" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#FFFFFF" />
+                    <View android:layout_width="match_parent" android:layout_height="2dp" android:layout_marginVertical="12dp" android:background="@drawable/rh_dash_light" android:layerType="software" />
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+                        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="vertical"><TextView style="@style/Rh.Small" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Driver" android:textColor="#A9B4D6" /><TextView android:id="@+id/tvTicketDriver" style="@style/Rh.Strong" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#FFFFFF" /></LinearLayout><Space android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" /><LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="vertical"><TextView style="@style/Rh.Small" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Number plate" android:textColor="#A9B4D6" /><TextView android:id="@+id/tvTicketPlate" style="@style/Rh.Strong" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#FFFFFF" /></LinearLayout><Space android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" /><LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="vertical"><TextView style="@style/Rh.Small" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Fare" android:textColor="#A9B4D6" /><TextView android:id="@+id/tvTicketFare" style="@style/Rh.Strong" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#FFFFFF" /></LinearLayout>
+                    </LinearLayout>
+                </LinearLayout>
+            </LinearLayout>
 
-                    <LinearLayout
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:gravity="center_vertical">
-
-                        <ImageView
-                            android:layout_width="14dp"
-                            android:layout_height="14dp"
-                            android:src="@drawable/ic_star"
-                            app:tint="@color/gold" />
-
-                        <TextView
-                            android:id="@+id/tvRating"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="4dp"
-                            android:textColor="@color/text_secondary"
-                            android:textSize="13sp"
-                            tools:text="4.9 · Level 4" />
+            <LinearLayout android:id="@+id/layoutRide" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
+                    <TextView android:id="@+id/tvAvatar" android:layout_width="44dp" android:layout_height="44dp" android:gravity="center" android:textColor="#1D4ED8" android:textSize="16sp" android:fontFamily="@font/jakarta_700" />
+                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:layout_weight="1" android:orientation="vertical">
+                        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
+                            <TextView android:id="@+id/tvDriverName" style="@style/Rh.Strong" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="16sp" />
+                            <ImageView android:id="@+id/imgVerified" android:layout_width="15dp" android:layout_height="15dp" android:layout_marginStart="4dp" android:contentDescription="Verified" android:src="@drawable/ic_verified" />
+                        </LinearLayout>
+                        <TextView android:id="@+id/tvRating" style="@style/Rh.Small" android:layout_width="wrap_content" android:layout_height="wrap_content"  />
+                    </LinearLayout>
+                    <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="end" android:orientation="vertical">
+                        <TextView android:id="@+id/tvTime" style="@style/Rh.Title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="19sp" />
+                        <TextView android:id="@+id/tvDate" style="@style/Rh.Small" android:layout_width="wrap_content" android:layout_height="wrap_content"  />
                     </LinearLayout>
                 </LinearLayout>
 
-                <LinearLayout
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:gravity="end"
-                    android:orientation="vertical">
+                <FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:background="@drawable/rh_field">
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingHorizontal="14dp" android:paddingVertical="6dp">
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:paddingVertical="5dp">
+                        <ImageView android:layout_width="11dp" android:layout_height="11dp" android:src="@drawable/rh_mk_start" android:importantForAccessibility="no" />
+                        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="14dp" android:orientation="vertical">
+                            <TextView android:id="@+id/tvPickup" style="@style/Rh.Strong" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="13sp" />
+                            <TextView android:id="@+id/tvPickupNote" style="@style/Rh.Small" android:layout_width="wrap_content" android:layout_height="wrap_content"  />
+                        </LinearLayout>
+                    </LinearLayout>
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:paddingVertical="5dp">
+                        <ImageView android:layout_width="11dp" android:layout_height="11dp" android:src="@drawable/rh_mk_end" android:importantForAccessibility="no" />
+                        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="14dp" android:orientation="vertical">
+                            <TextView android:id="@+id/tvDrop" style="@style/Rh.Strong" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="13sp" />
+                            <TextView style="@style/Rh.Small" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Drop"  />
+                        </LinearLayout>
+                    </LinearLayout>
+                </LinearLayout>
+                    <ImageView android:layout_width="2dp" android:layout_height="26dp" android:layout_marginStart="18dp" android:layout_marginTop="34dp" android:src="@drawable/rh_dash_v" android:scaleType="fitXY" android:importantForAccessibility="no" />
+                </FrameLayout>
+                <TextView android:id="@+id/tvTripInfo" style="@style/Rh.Small" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp" />
 
-                    <TextView
-                        android:id="@+id/tvPrice"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:textColor="@color/text_primary"
-                        android:textSize="24sp"
-                        android:textStyle="bold"
-                        tools:text="₹35" />
+                <LinearLayout android:id="@+id/cardMatch" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:background="@drawable/rh_banner_blue" android:orientation="vertical" android:padding="12dp">
+                    <TextView android:id="@+id/tvMatchTitle" style="@style/Rh.Strong" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="12sp" />
+                    <TextView android:id="@+id/tvMatchDetail" style="@style/Rh.Small" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" />
+                </LinearLayout>
 
-                    <TextView
-                        android:id="@+id/tvPriceNote"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:textColor="@color/text_secondary"
-                        android:textSize="11sp"
-                        tools:text="per seat" />
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:gravity="center_vertical">
+                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+                        <TextView android:id="@+id/tvVehicleType" style="@style/Rh.Small" android:layout_width="wrap_content" android:layout_height="wrap_content"  />
+                        <TextView android:id="@+id/tvVehicle" style="@style/Rh.Strong" android:layout_width="wrap_content" android:layout_height="wrap_content" android:letterSpacing="0.04" />
+                    </LinearLayout>
+                    <TextView android:id="@+id/tvSeatsLeft" style="@style/Rh.Small" android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingHorizontal="10dp" android:paddingVertical="5dp" android:includeFontPadding="false" android:gravity="center" android:minHeight="0dp" />
                 </LinearLayout>
             </LinearLayout>
 
-            <!-- How this ride fits your trip -->
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/cardMatch"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="18dp"
-                android:visibility="gone"
-                app:cardBackgroundColor="@color/info_bg"
-                app:cardCornerRadius="14dp"
-                app:cardElevation="0dp"
-                tools:visibility="visible">
+            <View android:id="@+id/divider" android:layout_width="match_parent" android:layout_height="2dp" android:layout_marginVertical="12dp" android:background="@drawable/rh_dash_light" android:layerType="software" />
 
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="14dp">
+            <TextView android:id="@+id/tvDriverStatus" style="@style/Rh.Strong" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:padding="11dp" android:textSize="12sp" android:visibility="gone" android:includeFontPadding="false" android:minHeight="0dp" />
+            <TextView android:id="@+id/tvPassengers" style="@style/Rh.Small" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:layout_marginTop="8dp" />
 
-                    <TextView
-                        android:id="@+id/tvMatchTitle"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:textColor="@color/info"
-                        android:textSize="14sp"
-                        android:textStyle="bold"
-                        tools:text="This driver passes your route" />
-
-                    <TextView
-                        android:id="@+id/tvMatchDetail"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
-                        android:lineSpacingExtra="3dp"
-                        android:textColor="@color/text_primary"
-                        android:textSize="13sp"
-                        tools:text="• Get picked up 300 m from you\n• Dropped 450 m from your destination\n• You ride 3.1 km of their 5.3 km trip" />
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-            <!-- Driver route -->
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="22dp"
-                android:letterSpacing="0.08"
-                android:text="DRIVER'S ROUTE"
-                android:textColor="@color/text_secondary"
-                android:textSize="12sp"
-                android:textStyle="bold" />
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:gravity="center_vertical">
-
-                <View
-                    android:layout_width="12dp"
-                    android:layout_height="12dp"
-                    android:background="@drawable/bg_icon_circle"
-                    android:backgroundTint="@color/success" />
-
-                <TextView
-                    android:id="@+id/tvPickup"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="12dp"
-                    android:layout_weight="1"
-                    android:textColor="@color/text_primary"
-                    android:textSize="15sp"
-                    tools:text="University Main Gate" />
+            <LinearLayout android:id="@+id/layoutSeatPicker" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:gravity="center_vertical">
+                <ImageView android:id="@+id/btnSeatMinus" android:layout_width="32dp" android:layout_height="32dp" android:background="@drawable/rh_step" android:contentDescription="Fewer seats" android:src="@drawable/rh_ic_minus" android:scaleType="center" />
+                <TextView android:id="@+id/tvSeatCount" style="@style/Rh.Strong" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginHorizontal="10dp" />
+                <ImageView android:id="@+id/btnSeatPlus" android:layout_width="32dp" android:layout_height="32dp" android:background="@drawable/rh_step" android:contentDescription="More seats" android:src="@drawable/rh_ic_plus" android:scaleType="center" />
+            </LinearLayout>
+            <LinearLayout android:id="@+id/layoutPrice" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:gravity="center_vertical">
+                <TextView android:id="@+id/tvPriceNote" style="@style/Rh.Small" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" />
+                <TextView android:id="@+id/tvPrice" style="@style/Rh.Title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="22sp" />
             </LinearLayout>
 
-            <View
-                android:layout_width="2dp"
-                android:layout_height="18dp"
-                android:layout_marginStart="5dp"
-                android:background="@color/border_divider" />
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical">
-
-                <View
-                    android:layout_width="12dp"
-                    android:layout_height="12dp"
-                    android:background="@drawable/bg_icon_circle"
-                    android:backgroundTint="@color/danger" />
-
-                <TextView
-                    android:id="@+id/tvDrop"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="12dp"
-                    android:layout_weight="1"
-                    android:textColor="@color/text_primary"
-                    android:textSize="15sp"
-                    tools:text="Vijay Nagar Square" />
+            <LinearLayout android:id="@+id/layoutWaiting" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:background="@drawable/rh_banner_blue" android:gravity="center" android:padding="14dp" android:visibility="gone">
+                <ProgressBar android:layout_width="20dp" android:layout_height="20dp" />
+                <TextView android:id="@+id/tvWaiting" style="@style/Rh.Strong" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="10dp" android:textColor="@color/accent_blue" android:textSize="13sp" />
             </LinearLayout>
 
-            <!-- Facts grid -->
-            <com.google.android.material.card.MaterialCardView
-    app:cardBackgroundColor="@color/card_background"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
-                app:cardCornerRadius="14dp"
-                app:cardElevation="0dp"
-                app:strokeColor="@color/border_divider"
-                app:strokeWidth="1dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="14dp">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:gravity="center_vertical">
-
-                        <ImageView
-                            android:layout_width="18dp"
-                            android:layout_height="18dp"
-                            android:src="@drawable/ic_clock"
-                            app:tint="@color/text_secondary" />
-
-                        <TextView
-                            android:id="@+id/tvTime"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="10dp"
-                            android:layout_weight="1"
-                            android:textColor="@color/text_primary"
-                            android:textSize="14sp"
-                            tools:text="Today • 05:30 PM" />
-                    </LinearLayout>
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
-                        android:gravity="center_vertical">
-
-                        <ImageView
-                            android:layout_width="18dp"
-                            android:layout_height="18dp"
-                            android:src="@drawable/ic_offer_ride"
-                            app:tint="@color/text_secondary" />
-
-                        <TextView
-                            android:id="@+id/tvVehicle"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="10dp"
-                            android:layout_weight="1"
-                            android:textColor="@color/text_primary"
-                            android:textSize="14sp"
-                            tools:text="Sedan • MP09 AB 1234" />
-                    </LinearLayout>
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
-                        android:gravity="center_vertical">
-
-                        <ImageView
-                            android:layout_width="18dp"
-                            android:layout_height="18dp"
-                            android:src="@drawable/ic_seat"
-                            app:tint="@color/text_secondary" />
-
-                        <TextView
-                            android:id="@+id/tvSeatsLeft"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="10dp"
-                            android:layout_weight="1"
-                            android:textColor="@color/text_primary"
-                            android:textSize="14sp"
-                            tools:text="2 of 3 seats left" />
-                    </LinearLayout>
-
-                    <TextView
-                        android:id="@+id/tvPassengers"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="28dp"
-                        android:layout_marginTop="4dp"
-                        android:textColor="@color/text_secondary"
-                        android:textSize="12sp"
-                        android:visibility="gone"
-                        tools:text="On board: Rahul Sharma"
-                        tools:visibility="visible" />
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-            <!-- Seat picker -->
-            <LinearLayout
-                android:id="@+id/layoutSeatPicker"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
-                android:gravity="center_vertical">
-
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="Seats to book"
-                    android:textColor="@color/text_primary"
-                    android:textSize="15sp"
-                    android:textStyle="bold" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnSeatMinus"
-                    style="@style/Widget.Material3.Button.OutlinedButton"
-                    android:layout_width="44dp"
-                    android:layout_height="44dp"
-                    android:insetTop="0dp"
-                    android:insetBottom="0dp"
-                    android:padding="0dp"
-                    android:text="−"
-                    android:textSize="18sp"
-                    app:cornerRadius="12dp" />
-
-                <TextView
-                    android:id="@+id/tvSeatCount"
-                    android:layout_width="44dp"
-                    android:layout_height="wrap_content"
-                    android:gravity="center"
-                    android:text="1"
-                    android:textColor="@color/text_primary"
-                    android:textSize="18sp"
-                    android:textStyle="bold" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnSeatPlus"
-                    style="@style/Widget.Material3.Button.OutlinedButton"
-                    android:layout_width="44dp"
-                    android:layout_height="44dp"
-                    android:insetTop="0dp"
-                    android:insetBottom="0dp"
-                    android:padding="0dp"
-                    android:text="+"
-                    android:textSize="18sp"
-                    app:cornerRadius="12dp" />
-            </LinearLayout>
-
-            <!-- Secondary actions -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="20dp">
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnShare"
-                    style="@style/Widget.Material3.Button.OutlinedButton"
-                    android:layout_width="0dp"
-                    android:layout_height="52dp"
-                    android:layout_marginEnd="6dp"
-                    android:layout_weight="1"
-                    android:text="Share trip"
-                    android:textAllCaps="false"
-                    app:cornerRadius="14dp" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnSOS"
-                    style="@style/Widget.Material3.Button.OutlinedButton"
-                    android:layout_width="0dp"
-                    android:layout_height="52dp"
-                    android:layout_marginStart="6dp"
-                    android:layout_weight="1"
-                    android:text="SOS"
-                    android:textAllCaps="false"
-                    android:textColor="@color/danger"
-                    app:cornerRadius="14dp"
-                    app:strokeColor="@color/danger" />
-            </LinearLayout>
+            <ProgressBar android:id="@+id/progressDetails" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center_horizontal" android:visibility="gone" />
+            <android.widget.Button android:id="@+id/btnRequestRide" style="@style/Rh.Button" android:layout_width="match_parent" android:text="Request seat" android:layout_marginTop="10dp" android:includeFontPadding="false" android:gravity="center" android:minHeight="0dp" />
+            <TextView android:id="@+id/btnCancelBooking" style="@style/Rh.Strong" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:padding="12dp" android:text="Cancel booking" android:textColor="@color/danger" android:textSize="13sp" android:visibility="gone" android:includeFontPadding="false" android:minHeight="0dp" />
+            <TextView android:id="@+id/btnReached" style="@style/Rh.Strong" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:padding="12dp" android:text="Share: reached safely" android:textColor="@color/accent_blue" android:textSize="13sp" android:visibility="gone" android:includeFontPadding="false" android:minHeight="0dp" />
+            <TextView android:id="@+id/tvNote" style="@style/Rh.Small" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:layout_marginTop="8dp" />
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
-
-    <!-- Sticky primary action -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_gravity="bottom"
-        android:background="@color/card_background"
-        android:elevation="12dp"
-        android:orientation="vertical"
-        android:paddingStart="20dp"
-        android:paddingTop="12dp"
-        android:paddingEnd="20dp"
-        android:paddingBottom="16dp">
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnRequestRide"
-            android:layout_width="match_parent"
-            android:layout_height="56dp"
-            android:text="Request to join"
-            android:textAllCaps="false"
-            android:textSize="16sp"
-            app:backgroundTint="@color/accent_blue"
-            app:cornerRadius="16dp" />
-
-        <ProgressBar
-            android:id="@+id/progressDetails"
-            style="?android:attr/progressBarStyleHorizontal"
-            android:layout_width="match_parent"
-            android:layout_height="4dp"
-            android:layout_marginTop="6dp"
-            android:indeterminate="true"
-            android:visibility="gone" />
-    </LinearLayout>
-</androidx.coordinatorlayout.widget.CoordinatorLayout>
+    <include android:id="@+id/onRide" layout="@layout/view_on_ride" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" app:layout_constraintTop_toTopOf="parent" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" />
+</androidx.constraintlayout.widget.ConstraintLayout>

@@ -2,11 +2,22 @@ package com.example.ridesharingapp
 
 import android.app.DatePickerDialog
 import android.content.Intent
-import android.graphics.Color
 import android.os.Bundle
+import androidx.activity.OnBackPressedCallback
+import androidx.recyclerview.widget.PagerSnapHelper
+import androidx.recyclerview.widget.RecyclerView
+import com.google.android.gms.maps.CameraUpdateFactory
+import com.google.android.gms.maps.GoogleMap
+import com.google.android.gms.maps.SupportMapFragment
+import com.google.android.gms.maps.model.Dash
+import com.google.android.gms.maps.model.Gap
+import com.google.android.gms.maps.model.LatLng
+import com.google.android.gms.maps.model.LatLngBounds
+import com.google.android.gms.maps.model.MarkerOptions
+import com.google.android.gms.maps.model.PolylineOptions
+import kotlinx.coroutines.Job
 import android.view.View
 import android.widget.TextView
-import android.widget.Toast
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
@@ -24,17 +35,22 @@ import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
 
-class SearchRideActivity : AppCompatActivity() {
+class SearchRideActivity : BaseActivity() {
 
     companion object {
         const val EXTRA_RIDE = "EXTRA_RIDE"
         const val EXTRA_TRIP = "EXTRA_TRIP"
-        const val EXTRA_TO_CAMPUS = "EXTRA_TO_CAMPUS"
+        const val EXTRA_FROM_NAME = "EXTRA_FROM_NAME"
+        const val EXTRA_FROM_LAT = "EXTRA_FROM_LAT"
+        const val EXTRA_FROM_LNG = "EXTRA_FROM_LNG"
+        const val EXTRA_TO_NAME = "EXTRA_TO_NAME"
+        const val EXTRA_TO_LAT = "EXTRA_TO_LAT"
+        const val EXTRA_TO_LNG = "EXTRA_TO_LNG"
     }
 
     private lateinit var binding: ActivitySearchRideBinding
     private val viewModel: SearchViewModel by viewModels()
-    private lateinit var adapter: RideAdapter
+    private lateinit var adapter: RidePagerAdapter
 
     private var selectedSeats = 1
     /** Null = "any upcoming date". */
@@ -47,35 +63,63 @@ class SearchRideActivity : AppCompatActivity() {
     private var fromAddress = ""
     private var toAddress = ""
 
-    private lateinit var seatChips: List<TextView>
-    private lateinit var filterChips: List<TextView>
-    private lateinit var genderChips: List<TextView>
-
     private lateinit var fromMapLauncher: ActivityResultLauncher<Intent>
     private lateinit var toMapLauncher: ActivityResultLauncher<Intent>
 
+    private var map: GoogleMap? = null
+    private var showingResults = false
+    private var focused: RideResult? = null
+    private var preview: RideSharingRepository.RoutePreview? = null
+    private var previewJob: Job? = null
+    private val snap = PagerSnapHelper()
+
+    private val backToTrip = object : OnBackPressedCallback(false) {
+        override fun handleOnBackPressed() { showResultsMode(false) }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        drawUnderStatusBar()
         binding = ActivitySearchRideBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        binding.topBar.marginBelowStatusBar()
+        binding.imgNoRides.loadArt(R.drawable.art_no_rides)
+        onBackPressedDispatcher.addCallback(this, backToTrip)
 
         setupMapLaunchers()
         setupRecyclerView()
-        setupChips()
         setupUIListeners()
         observeViewModel()
 
-        selectSeatChip(0)
-        selectFilterChip(0)
-        selectGenderChip(0)
         binding.tvSearchDate.text = "Any day"
         binding.tvSortLabel.text = sortLabel(viewModel.sort)
+        setSeats(1)
+        prefillFromHome()
 
-        if (toLat == null && intent.getBooleanExtra(EXTRA_TO_CAMPUS, false)) {
-            toLat = BuildConfig.CAMPUS_LAT
-            toLng = BuildConfig.CAMPUS_LNG
-            toAddress = "SUAS Campus"
-            binding.etTo.setText(toAddress)
+        (supportFragmentManager.findFragmentById(R.id.mapSearch) as SupportMapFragment).getMapAsync {
+            map = it
+            it.uiSettings.isMapToolbarEnabled = false
+            it.setPadding(0, UiKit.dp(this, 90), 0, UiKit.dp(this, 330))
+            it.moveCamera(CameraUpdateFactory.newLatLngZoom(LatLng(BuildConfig.CAMPUS_LAT, BuildConfig.CAMPUS_LNG), 13f))
+            drawMap()
+        }
+        tripChanged()
+    }
+
+    private fun prefillFromHome() {
+        val from = intent.getStringExtra(EXTRA_FROM_NAME)
+        if (fromLat == null && from != null) {
+            fromLat = intent.getDoubleExtra(EXTRA_FROM_LAT, 0.0)
+            fromLng = intent.getDoubleExtra(EXTRA_FROM_LNG, 0.0)
+            fromAddress = from
+            binding.etFrom.text = from
+        }
+        val to = intent.getStringExtra(EXTRA_TO_NAME)
+        if (toLat == null && to != null) {
+            toLat = intent.getDoubleExtra(EXTRA_TO_LAT, 0.0)
+            toLng = intent.getDoubleExtra(EXTRA_TO_LNG, 0.0)
+            toAddress = to
+            binding.etTo.text = to
         }
     }
 
@@ -92,8 +136,8 @@ class SearchRideActivity : AppCompatActivity() {
             fromLat = data.getDoubleExtra(MapPickerActivity.RESULT_LATITUDE, 0.0)
             fromLng = data.getDoubleExtra(MapPickerActivity.RESULT_LONGITUDE, 0.0)
             fromAddress = data.getStringExtra(MapPickerActivity.RESULT_ADDRESS).orEmpty()
-            binding.etFrom.setText(fromAddress)
-            if (toLat != null) performSearch()
+            binding.etFrom.text = fromAddress
+            tripChanged()
         }
 
         toMapLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
@@ -102,8 +146,8 @@ class SearchRideActivity : AppCompatActivity() {
             toLat = data.getDoubleExtra(MapPickerActivity.RESULT_LATITUDE, 0.0)
             toLng = data.getDoubleExtra(MapPickerActivity.RESULT_LONGITUDE, 0.0)
             toAddress = data.getStringExtra(MapPickerActivity.RESULT_ADDRESS).orEmpty()
-            binding.etTo.setText(toAddress)
-            if (fromLat != null) performSearch()
+            binding.etTo.text = toAddress
+            tripChanged()
         }
     }
 
@@ -116,57 +160,126 @@ class SearchRideActivity : AppCompatActivity() {
     }
 
     private fun setupRecyclerView() {
-        adapter = RideAdapter(showMatch = true) { ride ->
+        adapter = RidePagerAdapter { ride ->
             startActivity(
                 Intent(this, RideDetailsActivity::class.java)
                     .putExtra(EXTRA_RIDE, ride)
                     .putExtra(EXTRA_TRIP, currentTrip()),
             )
         }
-        binding.rvResults.layoutManager = LinearLayoutManager(this)
+        binding.rvResults.layoutManager = LinearLayoutManager(this, RecyclerView.HORIZONTAL, false)
         binding.rvResults.adapter = adapter
+        snap.attachToRecyclerView(binding.rvResults)
+        binding.rvResults.addOnScrollListener(object : RecyclerView.OnScrollListener() {
+            override fun onScrollStateChanged(list: RecyclerView, newState: Int) {
+                if (newState != RecyclerView.SCROLL_STATE_IDLE) return
+                val view = snap.findSnapView(list.layoutManager) ?: return
+                val ride = adapter.currentList.getOrNull(list.getChildAdapterPosition(view)) ?: return
+                focused = ride
+                drawMap()
+            }
+        })
     }
 
-    private fun setupChips() {
-        seatChips = listOf(
-            binding.chipSearchSeat1, binding.chipSearchSeat2,
-            binding.chipSearchSeat3, binding.chipSearchSeat4,
-        )
-        filterChips = listOf(
-            binding.chipFilterAll, binding.chipFilterScooter,
-            binding.chipFilterBike, binding.chipFilterAuto,
-            binding.chipFilterHatchback, binding.chipFilterSedan,
-            binding.chipFilterSuv, binding.chipFilterCuv,
-        )
-        genderChips = listOf(binding.chipGenderAny, binding.chipGenderMale, binding.chipGenderFemale)
+    private fun setSeats(seats: Int) {
+        selectedSeats = seats.coerceIn(1, 6)
+        binding.tvSeats.text = selectedSeats.toString()
+        updateSummary()
+    }
 
-        seatChips.forEachIndexed { index, chip ->
-            chip.setOnClickListener {
-                selectedSeats = index + 1
-                selectSeatChip(index)
-                if (currentTrip() != null) performSearch()
+    private fun updateSummary() {
+        binding.tvSummaryRoute.text = routeText(fromAddress, toAddress)
+        binding.tvSummaryMeta.text = "${binding.tvSearchDate.text} · ${UiKit.plural(selectedSeats, "seat")} · Edit"
+    }
+
+    private fun showResultsMode(results: Boolean) {
+        showingResults = results
+        backToTrip.isEnabled = results
+        UiKit.setVisible(binding.cardTrip, !results)
+        UiKit.setVisible(binding.cardSummary, results)
+        UiKit.setVisible(binding.topSpace, !results)
+        UiKit.setVisible(binding.tvDistance, !results && preview != null)
+        updateSummary()
+        renderResults()
+        drawMap()
+    }
+
+    /** Pickup or drop changed: re-run a visible search, otherwise just redraw the route. */
+    private fun tripChanged() {
+        updateSummary()
+        preview = null
+        UiKit.setVisible(binding.tvDistance, false)
+        previewJob?.cancel()
+        val trip = currentTrip() ?: return drawMap()
+        if (showingResults) performSearch()
+        previewJob = lifecycleScope.launch {
+            RideSharingRepository.previewRoute(trip.pickupLat, trip.pickupLng, trip.dropLat, trip.dropLng).onSuccess { route ->
+                preview = route
+                val time = route.durationMin?.let { " · ${UiKit.duration(it.toInt())}" }.orEmpty()
+                binding.tvDistance.text = "${UiKit.km(route.distanceKm)}$time"
+                UiKit.setVisible(binding.tvDistance, !showingResults)
+                drawMap()
             }
         }
+        drawMap()
+    }
 
-        val filterNames = listOf("All", "Scooter", "Bike", "Auto", "Hatchback", "Sedan", "SUV", "CUV")
-        filterChips.forEachIndexed { index, chip ->
-            chip.setOnClickListener {
-                viewModel.updateFilter(filterNames[index])
-                selectFilterChip(index)
-            }
+    private fun drawMap() {
+        val map = map ?: return
+        map.clear()
+        val start = fromLat?.let { LatLng(it, fromLng ?: 0.0) }
+        val end = toLat?.let { LatLng(it, toLng ?: 0.0) }
+        val ride = focused.takeIf { showingResults }
+        val line = when {
+            ride != null -> Polyline.decode(ride.routePolyline)
+                .ifEmpty { listOf(LatLng(ride.pickupLat, ride.pickupLng), LatLng(ride.dropLat, ride.dropLng)) }
+            start != null && end != null -> Polyline.decode(preview?.polyline).ifEmpty { listOf(start, end) }
+            else -> listOfNotNull(start, end)
         }
+        if (line.isEmpty()) return
+        val bounds = LatLngBounds.builder()
+        line.forEach { bounds.include(it) }
+        if (line.size > 1) {
+            map.addPolyline(PolylineOptions().addAll(line).color(getColor(R.color.accent_blue)).width(UiKit.dp(this, 5).toFloat()))
+        }
+        fun pin(at: LatLng, icon: Int) = map.addMarker(MarkerOptions().position(at).icon(marker(icon)).anchor(0.5f, 0.5f))
+        pin(line.first(), R.drawable.rh_mk_start)
+        if (line.size > 1) pin(line.last(), R.drawable.rh_mk_end)
+        if (ride != null && start != null) {
+            val board = Polyline.pointAt(line, ride.match?.pickupFraction ?: 0.0) ?: line.first()
+            map.addPolyline(PolylineOptions().add(start, board).color(getColor(R.color.warning)).width(UiKit.dp(this, 3).toFloat()).pattern(listOf(Dash(14f), Gap(10f))))
+            pin(start, R.drawable.rh_mk_you)
+            bounds.include(start)
+        }
+        if (line.size == 1) {
+            map.animateCamera(CameraUpdateFactory.newLatLngZoom(line.first(), 14f))
+        } else {
+            binding.root.post { map.animateCamera(CameraUpdateFactory.newLatLngBounds(bounds.build(), UiKit.dp(this, 40))) }
+        }
+    }
 
-        val genderOptions = listOf("Any", "Male", "Female")
-        genderChips.forEachIndexed { index, chip ->
-            chip.setOnClickListener {
-                viewModel.updateGenderFilter(genderOptions[index])
-                selectGenderChip(index)
-            }
-        }
+    private fun openOffer() {
+        val intent = Intent(this, OfferRideActivity::class.java)
+        fromLat?.let { intent.putExtra(EXTRA_FROM_NAME, fromAddress).putExtra(EXTRA_FROM_LAT, it).putExtra(EXTRA_FROM_LNG, fromLng ?: 0.0) }
+        toLat?.let { intent.putExtra(EXTRA_TO_NAME, toAddress).putExtra(EXTRA_TO_LAT, it).putExtra(EXTRA_TO_LNG, toLng ?: 0.0) }
+        startActivity(intent)
     }
 
     private fun setupUIListeners() {
-        binding.btnBack.setOnClickListener { finish() }
+        binding.btnBack.setOnClickListener { onBackPressedDispatcher.onBackPressed() }
+        binding.cardSummary.setOnClickListener { showResultsMode(false) }
+        binding.btnModeDrive.setOnClickListener { openOffer() }
+        binding.btnSeatMinus.setOnClickListener { setSeats(selectedSeats - 1) }
+        binding.btnSeatPlus.setOnClickListener { setSeats(selectedSeats + 1) }
+        binding.btnSwap.setOnClickListener {
+            fromLat = toLat.also { toLat = fromLat }
+            fromLng = toLng.also { toLng = fromLng }
+            fromAddress = toAddress.also { toAddress = fromAddress }
+            binding.etFrom.text = fromAddress
+            binding.etTo.text = toAddress
+            tripChanged()
+        }
+        binding.btnFilters.setOnClickListener { openFilters() }
 
         binding.etFrom.setOnClickListener {
             fromMapLauncher.launch(
@@ -197,7 +310,7 @@ class SearchRideActivity : AppCompatActivity() {
         binding.layoutSearchDate.setOnLongClickListener {
             selectedDay = null
             binding.tvSearchDate.text = "Any day"
-            if (currentTrip() != null) performSearch()
+            updateSummary()
             true
         }
         binding.btnSearch.setOnClickListener { performSearch() }
@@ -206,9 +319,53 @@ class SearchRideActivity : AppCompatActivity() {
             binding.tvSortLabel.text = sortLabel(viewModel.cycleSort())
         }
 
-        binding.tvNoResults.setOnClickListener {
-            if (viewModel.state.value.radiusKm < SearchViewModel.WIDE_RADIUS_KM) viewModel.widenSearch()
+    }
+
+    private fun openFilters() = FilterSheet.show(this, viewModel, selectedSeats) { seats ->
+        setSeats(seats)
+        if (currentTrip() != null) performSearch()
+    }
+
+    /** The three "nothing found" states, each with the way out. */
+    private fun renderEmpty() {
+        val state = viewModel.state.value
+        val wide = SearchViewModel.WIDE_RADIUS_KM.toInt()
+        val offer = "Offer this ride"
+        fun show(title: String, body: String, primary: String, onPrimary: () -> Unit, secondary: String, onSecondary: () -> Unit) {
+            binding.tvNoResults.text = title
+            binding.tvNoResultsBody.text = body
+            binding.btnEmptyPrimary.text = primary
+            binding.btnEmptyPrimary.setOnClickListener { onPrimary() }
+            binding.btnEmptySecondary.text = secondary
+            binding.btnEmptySecondary.setOnClickListener { onSecondary() }
         }
+        when {
+            state.totalFromServer > 0 -> show(
+                "No rides match your filters", "Try all vehicles or any driver.",
+                "Clear filters", { viewModel.updateFilter("All"); viewModel.updateGenderFilter("Any") },
+                "Change filters", { openFilters() },
+            )
+            state.radiusKm < SearchViewModel.WIDE_RADIUS_KM -> show(
+                "No driver nearby yet", "Nobody passes within ${state.radiusKm.toInt()} km of your pickup and drop.",
+                "Search within $wide km", { viewModel.widenSearch() },
+                offer, { openOffer() },
+            )
+            else -> show(
+                "No rides on this route yet", "Try another day, or offer the ride yourself.",
+                "Change day", { showDatePicker() },
+                offer, { openOffer() },
+            )
+        }
+    }
+
+    private fun renderResults() {
+        val rides = viewModel.searchResults.value
+        val loading = viewModel.isLoading.value
+        val empty = showingResults && viewModel.state.value.hasSearched && !loading && rides.isEmpty()
+        UiKit.setVisible(binding.layoutResults, showingResults && rides.isNotEmpty())
+        UiKit.setVisible(binding.layoutLoading, showingResults && loading)
+        UiKit.setVisible(binding.layoutEmpty, empty)
+        if (empty) renderEmpty()
     }
 
     private fun sortLabel(sort: SearchSort) = when (sort) {
@@ -223,21 +380,13 @@ class SearchRideActivity : AppCompatActivity() {
                 launch {
                     combine(viewModel.searchResults, viewModel.state, viewModel.isLoading) { rides, state, loading ->
                         Triple(rides, state, loading)
-                    }.collect { (rides, state, loading) ->
+                    }.collect { (rides, _, _) ->
                         adapter.submitList(rides)
-                        val showEmpty = state.hasSearched && !loading && rides.isEmpty()
-                        binding.rvResults.visibility = if (rides.isEmpty()) View.GONE else View.VISIBLE
-                        binding.tvNoResults.visibility = if (showEmpty) View.VISIBLE else View.GONE
-                        if (showEmpty) {
-                            binding.tvNoResults.text = when {
-                                state.totalFromServer > 0 ->
-                                    "No rides match these filters. Try \"All\" vehicles or any gender."
-                                state.radiusKm < SearchViewModel.WIDE_RADIUS_KM ->
-                                    "No driver passes within ${state.radiusKm.toInt()} km of your pickup and drop.\nTap here to search within ${SearchViewModel.WIDE_RADIUS_KM.toInt()} km."
-                                else ->
-                                    "No rides found on this route yet. Try another day, or offer the ride yourself!"
-                            }
-                        }
+                        val next = rides.firstOrNull { it.rideId == focused?.rideId } ?: rides.firstOrNull()
+                        val moved = next?.rideId != focused?.rideId
+                        focused = next
+                        renderResults()
+                        if (moved && showingResults) drawMap()
                     }
                 }
                 launch {
@@ -249,7 +398,7 @@ class SearchRideActivity : AppCompatActivity() {
                 launch {
                     viewModel.lastError.collect { msg ->
                         if (!msg.isNullOrBlank()) {
-                            Toast.makeText(this@SearchRideActivity, msg, Toast.LENGTH_LONG).show()
+                            this@SearchRideActivity.message(msg)
                             viewModel.consumeError()
                         }
                     }
@@ -261,7 +410,7 @@ class SearchRideActivity : AppCompatActivity() {
     private fun performSearch() {
         val trip = currentTrip()
         if (trip == null || fromAddress.isBlank() || toAddress.isBlank()) {
-            Toast.makeText(this, R.string.toast_search_fill, Toast.LENGTH_SHORT).show()
+            message(getString(R.string.toast_search_fill))
             return
         }
 
@@ -276,8 +425,14 @@ class SearchRideActivity : AppCompatActivity() {
             toIso = ModelMapper.localEndOfDayIsoForDate(day.first, day.second, day.third)
         }
 
-        binding.layoutFilters.visibility = View.VISIBLE
+        History.add(
+            History.Search(
+                History.Place(trip.pickupAddress, trip.pickupLat, trip.pickupLng),
+                History.Place(trip.dropAddress, trip.dropLat, trip.dropLng),
+            ),
+        )
         viewModel.searchRides(trip, fromIso, toIso, SearchViewModel.DEFAULT_RADIUS_KM)
+        showResultsMode(true)
     }
 
     private fun showDatePicker() {
@@ -287,27 +442,16 @@ class SearchRideActivity : AppCompatActivity() {
             selectedDay = Triple(year, month, day)
             cal.set(year, month, day)
             binding.tvSearchDate.text = SimpleDateFormat("EEE, dd MMM", Locale.getDefault()).format(cal.time)
-            binding.tvSearchDate.setTextColor(getColor(R.color.text_primary))
-            if (currentTrip() != null) performSearch()
+            updateSummary()
+            if (showingResults) performSearch()
         }, cal.get(Calendar.YEAR), cal.get(Calendar.MONTH), cal.get(Calendar.DAY_OF_MONTH)).apply {
             datePicker.minDate = System.currentTimeMillis() - 1000
             setButton(DatePickerDialog.BUTTON_NEUTRAL, "Any day") { _, _ ->
                 selectedDay = null
                 binding.tvSearchDate.text = "Any day"
-                if (currentTrip() != null) performSearch()
+                updateSummary()
+                if (showingResults) performSearch()
             }
         }.show()
-    }
-
-    private fun selectSeatChip(index: Int) = highlight(seatChips, index)
-    private fun selectFilterChip(index: Int) = highlight(filterChips, index)
-    private fun selectGenderChip(index: Int) = highlight(genderChips, index)
-
-    private fun highlight(chips: List<TextView>, index: Int) {
-        chips.forEachIndexed { i, chip ->
-            val selected = i == index
-            chip.isSelected = selected
-            chip.setTextColor(if (selected) Color.WHITE else getColor(R.color.text_primary))
-        }
     }
 }

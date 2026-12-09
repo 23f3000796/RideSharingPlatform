@@ -12,7 +12,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import com.example.ridesharingapp.databinding.ActivitySplashBinding
 
-class SplashActivity : AppCompatActivity() {
+class SplashActivity : BaseActivity() {
 
     private lateinit var binding: ActivitySplashBinding
     private var animator: ValueAnimator? = null
@@ -30,7 +30,8 @@ class SplashActivity : AppCompatActivity() {
             addUpdateListener { render(it.animatedValue as Float) }
             addListener(object : AnimatorListenerAdapter() {
                 override fun onAnimationEnd(animation: Animator) {
-                    startActivity(Intent(this@SplashActivity, LoginActivity::class.java))
+                    val next = if (LocalPrefs.onboarded) LoginActivity::class.java else OnboardingActivity::class.java
+                    startActivity(Intent(this@SplashActivity, next))
                     finish()
                 }
             })

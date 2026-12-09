@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:tools="http://schemas.android.com/tools" android:layout_width="match_parent" android:layout_height="match_parent">
+    <ImageView android:id="@+id/art" android:layout_marginTop="-52dp" android:layout_width="match_parent" android:layout_height="wrap_content" android:adjustViewBounds="true" android:scaleType="fitStart" android:importantForAccessibility="no" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="bottom" android:background="@drawable/rh_onboard_fade" android:orientation="vertical" android:paddingBottom="96dp">
+        
+        <FrameLayout android:id="@+id/cardHolder" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingHorizontal="20dp" android:paddingVertical="10dp" android:clipToPadding="false" />
+        <TextView android:id="@+id/title" style="@style/Rh.Title" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingHorizontal="26dp" android:layout_marginTop="10dp" />
+        <TextView android:id="@+id/body" style="@style/Rh.Body" android:layout_width="match_parent" android:layout_height="76dp" android:paddingHorizontal="26dp" android:paddingTop="8dp" />
+    </LinearLayout>
+</FrameLayout>

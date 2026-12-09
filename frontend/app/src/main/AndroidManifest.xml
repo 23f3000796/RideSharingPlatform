@@ -34,10 +34,12 @@
         <activity android:name=".MyRidesActivity" />
         <activity android:name=".LeaderboardActivity" />
         <activity android:name=".RideSummaryActivity" />
+        <activity android:name=".SafetyActivity" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".EditProfileActivity" android:windowSoftInputMode="adjustResize" />
 
         <!-- 🚀 LAUNCHER (Starts with Login for Campus Onboarding) -->
-        <activity android:name=".LoginActivity" />
+        <activity android:name=".LoginActivity" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".OnboardingActivity" />
 
         <activity
             android:name=".SplashActivity"

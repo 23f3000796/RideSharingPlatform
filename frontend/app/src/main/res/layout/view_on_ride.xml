@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:tools="http://schemas.android.com/tools" android:layout_width="match_parent" android:layout_height="match_parent">
+    <LinearLayout android:id="@+id/onTop" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginHorizontal="12dp" android:layout_marginTop="10dp" android:background="@drawable/rh_ticket" android:elevation="8dp" android:gravity="center_vertical" android:padding="14dp">
+        <ImageView android:id="@+id/onBack" android:layout_width="40dp" android:layout_height="40dp" android:background="@drawable/rh_circle_white" android:src="@drawable/rh_ic_chevron_back" android:scaleType="center" android:contentDescription="Back" />
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="12dp" android:orientation="vertical">
+            <TextView style="@style/Rh.Strong" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="11sp" android:text="On the way" android:textColor="#5EE6A8" />
+            <TextView android:id="@+id/onDestination" style="@style/Rh.Title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="20sp" android:textColor="#FFFFFF" />
+            <TextView android:id="@+id/onReach" style="@style/Rh.Small" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="11sp" android:textColor="#A9B4D6" />
+        </LinearLayout>
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="bottom" android:layout_margin="10dp" android:background="@drawable/rh_card" android:elevation="10dp" android:orientation="vertical" android:padding="16dp">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
+            <TextView android:id="@+id/onAvatar" style="@style/Rh.Strong" android:layout_width="46dp" android:layout_height="46dp" android:gravity="center" android:includeFontPadding="false" android:textColor="#1D4ED8" />
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="10dp" android:orientation="vertical">
+                <TextView android:id="@+id/onDriver" style="@style/Rh.Strong" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="15sp"  />
+                <TextView android:id="@+id/onVehicle" style="@style/Rh.Small" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="11sp"  />
+            </LinearLayout>
+            <TextView android:id="@+id/onPrice" style="@style/Rh.Title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="20sp"  />
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:background="@drawable/rh_plate" android:gravity="center_vertical" android:paddingEnd="8dp">
+            <TextView style="@style/Rh.Strong" android:layout_width="30dp" android:layout_height="match_parent" android:gravity="bottom|center_horizontal" android:textSize="9sp" android:text="IND" android:textColor="#FFFFFF" android:background="@drawable/rh_ind_left" android:paddingBottom="6dp" android:layout_marginEnd="8dp" android:includeFontPadding="false" />
+            <TextView android:id="@+id/onPlate" style="@style/Rh.Title" android:layout_width="0dp" android:layout_height="wrap_content" android:paddingVertical="10dp" android:textSize="22sp" android:layout_weight="1" android:gravity="center" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14dp">
+            <android.widget.Button android:id="@+id/onShare" style="@style/Rh.Button" android:layout_width="0dp" android:layout_weight="1" android:text="Share my trip" />
+            <android.widget.Button android:id="@+id/onSos" style="@style/Rh.Button" android:layout_width="96dp" android:layout_marginStart="8dp" android:background="@drawable/rh_btn_red" android:text="SOS" android:contentDescription="Emergency SOS" />
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>
